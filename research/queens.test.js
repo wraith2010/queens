@@ -26,6 +26,14 @@ test("removes a queen with its row and column", () => {
   assert.deepEqual(Q.removeQueen([1, 3, 0, 2], 2), [0, 2, 1]);
 });
 
+test("counts solutions one move from a smaller one, as in the paper's table", () => {
+  const close = { 7: 40, 8: 92, 9: 352, 10: 720, 11: 2652 };
+  for (const n in close) {
+    const found = Q.relatives(Q.solve(Number(n)), Q.fundamental(n - 1));
+    assert.equal(found.filter((list) => list.length).length, close[n]);
+  }
+});
+
 test("completes a partial board, or says it can't", () => {
   const done = Q.complete([-1, 3, -1, -1, -1, -1, -1, -1]);
   assert.ok(Q.isSolution(done));
