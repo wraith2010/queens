@@ -119,8 +119,13 @@
         picked = picked === row ? -1 : row;
         show();
       });
+      drawArray($("grow-array"), board, { out: (p) => p === picked });
       $("grow-result").hidden = !smaller;
       if (smaller) {
+        drawArray($("grow-small-array"), smaller, {
+          clash: (p) => inPairs(clashes, p),
+          lowered: (p) => board[p < picked ? p : p + 1] > board[picked],
+        });
         draw($("grow-small"), smaller, { clash: (r, c) => smaller[r] === c && inPairs(clashes, r) });
       }
       $("grow-place").textContent = "Solution " + (index + 1) + " of " + boards.length;

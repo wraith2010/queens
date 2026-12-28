@@ -43,6 +43,7 @@ The `research` folder has the programs behind the paper:
 | File | What it does |
 |---|---|
 | `parents.cpp` | Counts the solutions that have a parent |
+| `corners.cpp` | Counts which squares hold removable queens |
 | `lineages.py` | Follows solutions from one size to the next |
 | `orphans.py` | Checks the proof that some solutions have no parent |
 | `queens.test.js` | Tests the code the site uses |
