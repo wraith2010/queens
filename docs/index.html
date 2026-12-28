@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The n-queens problem: play</title>
+<meta name="description" content="Place queens so that none attack each other, then see which solutions contain a smaller one.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">The n-queens problem</a>
+  <a href="index.html" aria-current="page">Play</a>
+  <a href="learn.html">Learn</a>
+  <a href="research.html">Research</a>
+  <a href="https://github.com/wraith2010/queens">Code</a>
+</header>
+<main>
+
+<h1>Can you place eight queens so that none attack each other?</h1>
+<p class="lead">A queen attacks along her row, her column and both diagonals. Put one queen in every row, and keep them all out of each other's way.</p>
+
+<noscript><p class="note">The boards on this page need JavaScript. The <a href="learn.html">Learn</a> and <a href="research.html">Research</a> pages can be read without it.</p></noscript>
+
+<div class="play">
+  <div id="play-board"></div>
+  <div class="controls">
+    <p><label for="play-size">Board size</label> <select id="play-size"><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></p>
+    <p><label><input type="checkbox" id="play-dots" checked> Mark attacked squares</label></p>
+    <p class="status" id="play-status" role="status"></p>
+    <div class="buttons">
+      <button type="button" id="play-hint">Add a queen for me</button>
+      <button type="button" id="play-finish">Finish it</button>
+      <button type="button" id="play-clear">Clear</button>
+    </div>
+    <p>Click a square to place a queen, and click her again to take her off. Each row holds one queen, so a new one replaces the old.</p>
+  </div>
+</div>
+
+<p>New to the puzzle? <a href="learn.html">Learn where it came from and how it is solved</a>.</p>
+
+<h2>Is there a smaller solution inside?</h2>
+<p>This is the question behind the project. Take one queen off a solution, remove her row and column, and close the gap. Sometimes the smaller board is a solution too. Then it is a <strong>parent</strong>, and the larger solution could have been grown from it.</p>
+
+<div class="play">
+  <div>
+    <div id="grow-board"></div>
+  </div>
+  <div class="controls">
+    <p><label for="grow-size">Board size</label> <select id="grow-size"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></p>
+    <p id="grow-place"></p>
+    <div class="buttons">
+      <button type="button" id="grow-back">Previous</button>
+      <button type="button" id="grow-next">Next</button>
+    </div>
+    <p class="status" id="grow-status" role="status"></p>
+    <figure class="small" id="grow-result" hidden>
+      <div id="grow-small"></div>
+      <figcaption>The board that is left</figcaption>
+    </figure>
+  </div>
+</div>
+
+<p>Many solutions have no parent at all. On an ordinary 8 by 8 board, only 3 of the 12 fundamental solutions do, so growing smaller solutions can't find the rest. <a href="research.html">Read what I tried and what I found</a>.</p>
+
+</main>
+<footer>By Ben Mitchell. The code, including the original Java project, is <a href="https://github.com/wraith2010/queens">on GitHub</a>.</footer>
+<script src="queens.js"></script>
+<script src="boards.js"></script>
+</body>
+</html>

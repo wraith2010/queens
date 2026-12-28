@@ -34,7 +34,20 @@ Growing solutions only from smaller solutions can't guarantee finding them all. 
 
 What does meet the goal is growing partial boards instead of finished ones. `Backtracker` places one queen per row and drops a board as soon as the next row has no safe square. It finds every solution without building all N! boards.
 
-## Running it
+## The website
+
+The `docs` folder is a static site that needs no server. It has boards to play with, an introduction and history for newcomers, and a working paper on the findings above. Open `docs/index.html`, or publish the folder with GitHub Pages (Settings, Pages, deploy from the `master` branch, `/docs` folder).
+
+The `research` folder has the programs behind the paper:
+
+| File | What it does |
+|---|---|
+| `parents.cpp` | Counts the solutions that have a parent |
+| `lineages.py` | Follows solutions from one size to the next |
+| `orphans.py` | Checks the proof that some solutions have no parent |
+| `queens.test.js` | Tests the code the site uses |
+
+## Running the Java version
 
 You need Java 21 or later and Maven.
 
