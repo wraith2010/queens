@@ -49,7 +49,27 @@
   <li>no two entries are as far apart in value as they are in position: |<var>a</var>[<var>i</var>]&nbsp;&minus;&nbsp;<var>a</var>[<var>j</var>]| &ne; |<var>i</var>&nbsp;&minus;&nbsp;<var>j</var>| for all <var>i</var> &ne; <var>j</var>, so no two share a diagonal.</li>
 </ul>
 <p>The symmetries of the board are simple too. Reversing the array and replacing each value <var>v</var> by <var>n</var>&nbsp;&minus;&nbsp;1&nbsp;&minus;&nbsp;<var>v</var> are the two mirror images, and swapping the roles of position and value reflects the board in its diagonal. These generate all eight.</p>
-<p>Writing a solution as a permutation is standard. What it gives us here is a way to compare boards of different sizes. An <var>n</var>&nbsp;&times;&nbsp;<var>n</var> board and the next one down are awkward to line up as grids, but their arrays differ by one entry.</p>
+<p>The array does more than record a board. It rules most bad boards out before any checking starts. Each position holds one value, so two queens in a row can&rsquo;t be written down at all. If the array is also filled by using each value from 0 to <var>n</var>&nbsp;&minus;&nbsp;1 exactly once, two queens in a column can&rsquo;t be written either. Such an array is a <em>permutation</em>. Only the diagonals are left to check.</p>
+<figure>
+  <div class="panels">
+    <div><div data-squares="0,1;0,3;2,0;3,2"></div><p><strong>Two in a row.</strong> Position 0 would need two values. No array can say this.</p></div>
+    <div><div data-squares="0,0;1,3;2,0;3,2"></div><div data-array="0,3,0,2"></div><p><strong>Two in a column.</strong> The value 0 is used twice. Using each value once rules it out.</p></div>
+    <div><div data-squares="0,1;1,3;2,2;3,0"></div><div data-array="1,3,2,0"></div><p><strong>Two on a diagonal.</strong> This can be written, so it has to be checked.</p></div>
+  </div>
+  <figcaption><strong>Figure 2.</strong> The three ways queens can clash, for <var>n</var>&nbsp;=&nbsp;4. The array removes the first, using each value once removes the second, and only the third is left to test. Red lines join queens that attack each other.</figcaption>
+</figure>
+<div class="scroll"><table>
+<caption>How many boards can be written in each form</caption>
+<thead><tr><th><var>n</var></th><th>Any <var>n</var> squares</th><th>One value per position</th><th>Each value used once</th><th>Solutions</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>1,820</td><td>256</td><td>24</td><td>2</td></tr>
+<tr><td>8</td><td>4,426,165,368</td><td>16,777,216</td><td>40,320</td><td>92</td></tr>
+<tr><td>12</td><td>1.04&nbsp;&times;&nbsp;10<sup>17</sup></td><td>8.92&nbsp;&times;&nbsp;10<sup>12</sup></td><td>479,001,600</td><td>14,200</td></tr>
+</tbody>
+</table></div>
+<p>At <var>n</var>&nbsp;=&nbsp;8, that leaves about one board in 110,000. The rest are never built, so they never need to be rejected. The number still grows as <var>n</var>!, so larger boards also need a search that stops early when a diagonal clashes.</p>
+<p>The parents model stays inside this smaller world. Removing an entry from a permutation, or adding one, as defined in the next section, always gives another permutation. No step can put two queens in a row or column, which is why Lemma 1 below concerns diagonals only.</p>
+<p>Writing a solution as a permutation is standard, and so is this saving. What the array also gives us here is a way to compare boards of different sizes. An <var>n</var>&nbsp;&times;&nbsp;<var>n</var> board and the next one down are awkward to line up as grids, but their arrays differ by one entry.</p>
 
 <h2>3. Parents and orphans</h2>
 <p>To <em>remove</em> the entry at position <var>k</var>, take <var>a</var>[<var>k</var>] out of the array, close the gap, and lower every value above <var>a</var>[<var>k</var>] by 1. The result is an array of length <var>n</var>&nbsp;&minus;&nbsp;1 that again holds each value once. On the board, this deletes the queen with her row and column. <em>Adding</em> an entry is the reverse: choose a position and a value, raise every value at or above it by 1, and insert it.</p>
@@ -61,7 +81,7 @@
     <div data-removal="3" data-from="1,4,6,3,0,2,5"></div>
     <div data-removal="0" data-from="1,3,0,6,4,2,5"></div>
   </div>
-  <figcaption><strong>Figure 2.</strong> Two removals from solutions for <var>n</var>&nbsp;=&nbsp;7. The left one leaves the solution for <var>n</var>&nbsp;=&nbsp;6. The right one fails, and so does every other removal from that solution, so it is an orphan. Shaded values were lowered.</figcaption>
+  <figcaption><strong>Figure 3.</strong> Two removals from solutions for <var>n</var>&nbsp;=&nbsp;7. The left one leaves the solution for <var>n</var>&nbsp;=&nbsp;6. The right one fails, and so does every other removal from that solution, so it is an orphan. Shaded values were lowered.</figcaption>
 </figure>
 <p>An orphan can&rsquo;t be reached by adding one entry to any smaller solution, whichever position and value are chosen. Mirrors and rotations carry parents to parents, so being an orphan is a property of the fundamental solution.</p>
 <p>The array shows exactly when a removal fails. Take two of the remaining entries, &Delta;<var>p</var> positions and &Delta;<var>v</var> values apart. Say that the removed entry lies <em>between them in position</em> if its position is strictly between theirs, and <em>between them in value</em> if its value is.</p>
@@ -80,20 +100,20 @@
     <div><div data-pair="2,0"></div><p><strong>Between in position only.</strong> 2 and 3 become 1 and 3. Safe.</p></div>
     <div><div data-pair="5,0"></div><p><strong>Between in neither.</strong> 2 and 3 stay 2 and 3. Safe.</p></div>
   </div>
-  <figcaption><strong>Figure 3.</strong> Lemma 1 for a pair 2 positions and 3 values apart. Position runs across and value runs down. The cross is the removed entry, and the shaded lines are the position and value that close up.</figcaption>
+  <figcaption><strong>Figure 4.</strong> Lemma 1 for a pair 2 positions and 3 values apart. Position runs across and value runs down. The cross is the removed entry, and the shaded lines are the position and value that close up.</figcaption>
 </figure>
 <div class="claim">
 <p><strong>Corollary 2.</strong> A solution with a queen in a corner has a parent.</p>
 </div>
 <p><em>Proof.</em> A corner queen is the first or last entry and holds the smallest or largest value, so it is never between two others in position or in value. &#8718;</p>
-<p>Engelhardt records this case on his website [4]. The middle entry removed on the left of Figure 2 shows that it is not the only one.</p>
+<p>Engelhardt records this case on his website [4]. The middle entry removed on the left of Figure 3 shows that it is not the only one.</p>
 
 <h2>4. Orphans exist for infinitely many sizes</h2>
 <div class="claim">
 <p><strong>Theorem 3.</strong> Let <var>n</var>&nbsp;&ge;&nbsp;7 be divisible by neither 2 nor 3. Put <var>t</var>&nbsp;=&nbsp;2 if <var>n</var>&nbsp;&equiv;&nbsp;5 (mod 6), and <var>t</var>&nbsp;=&nbsp;max(2, (<var>n</var>&nbsp;&minus;&nbsp;1)/6) if <var>n</var>&nbsp;&equiv;&nbsp;1 (mod 6). The array <var>a</var>[<var>i</var>]&nbsp;=&nbsp;(2<var>i</var>&nbsp;+&nbsp;2<var>t</var>) mod <var>n</var> is a solution and an orphan.</p>
 </div>
 <p><em>Proof.</em> That the array is a solution is classical. The numbers 2, 2&nbsp;+&nbsp;1 and 2&nbsp;&minus;&nbsp;1 are all coprime to <var>n</var>, so the values, and the sums and differences of position and value, are each distinct modulo <var>n</var>.</p>
-<p>Write <var>n</var>&nbsp;=&nbsp;2<var>m</var>&nbsp;+&nbsp;1. The array splits into three runs, and within each run the value rises by 2 at every step (Figure 4):</p>
+<p>Write <var>n</var>&nbsp;=&nbsp;2<var>m</var>&nbsp;+&nbsp;1. The array splits into three runs, and within each run the value rises by 2 at every step (Figure 5):</p>
 <ul>
   <li>positions 0 to <var>m</var>&nbsp;&minus;&nbsp;<var>t</var>, with the even values 2<var>t</var> to 2<var>m</var>;</li>
   <li>positions <var>m</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;1 to 2<var>m</var>&nbsp;&minus;&nbsp;<var>t</var>, with the odd values 1 to 2<var>m</var>&nbsp;&minus;&nbsp;1;</li>
@@ -101,7 +121,7 @@
 </ul>
 <figure>
   <div class="wide"><div id="runs"></div></div>
-  <figcaption><strong>Figure 4.</strong> The orphan of Theorem 3 for <var>n</var>&nbsp;=&nbsp;19, plotted as value against position, with <var>t</var>&nbsp;=&nbsp;3. The three ringed entries are the ones that neighbors in a run don&rsquo;t block.</figcaption>
+  <figcaption><strong>Figure 5.</strong> The orphan of Theorem 3 for <var>n</var>&nbsp;=&nbsp;19, plotted as value against position, with <var>t</var>&nbsp;=&nbsp;3. The three ringed entries are the ones that neighbors in a run don&rsquo;t block.</figcaption>
 </figure>
 <p>Neighbors in a run are 1 position and 2 values apart, and no position lies between them. By Lemma 1 they block the removal of the entry that holds the value between theirs. The second run blocks the even values 2 to 2<var>m</var>&nbsp;&minus;&nbsp;2. The first blocks the odd values 2<var>t</var>&nbsp;+&nbsp;1 to 2<var>m</var>&nbsp;&minus;&nbsp;1, and the third the odd values 1 to 2<var>t</var>&nbsp;&minus;&nbsp;3. That leaves the values 0, 2<var>m</var> and 2<var>t</var>&nbsp;&minus;&nbsp;1, which stand at positions 2<var>m</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;1, <var>m</var>&nbsp;&minus;&nbsp;<var>t</var> and <var>m</var>. The table gives a pair that blocks each of them by Lemma 1.</p>
 <div class="scroll"><table>
@@ -131,12 +151,12 @@
 <tbody><tr><td>5</td><td>2</td><td>2</td><td>1</td><td>1.000</td><td>5.00</td></tr><tr><td>6</td><td>1</td><td>1</td><td>0</td><td>1.000</td><td>6.00</td></tr><tr><td>7</td><td>6</td><td>3</td><td>2</td><td>0.500</td><td>3.50</td></tr><tr><td>8</td><td>12</td><td>3</td><td>2</td><td>0.261</td><td>2.09</td></tr><tr><td>9</td><td>46</td><td>22</td><td>14</td><td>0.489</td><td>4.40</td></tr><tr><td>10</td><td>92</td><td>45</td><td>32</td><td>0.497</td><td>4.97</td></tr><tr><td>11</td><td>341</td><td>77</td><td>48</td><td>0.224</td><td>2.46</td></tr><tr><td>12</td><td>1,787</td><td>435</td><td>250</td><td>0.244</td><td>2.93</td></tr><tr><td>13</td><td>9,233</td><td>2,389</td><td>1,380</td><td>0.259</td><td>3.37</td></tr><tr><td>14</td><td>45,752</td><td>10,385</td><td>5,946</td><td>0.227</td><td>3.18</td></tr><tr><td>15</td><td>285,053</td><td>57,191</td><td>34,758</td><td>0.201</td><td>3.01</td></tr><tr><td>16</td><td>1,846,955</td><td>351,620</td><td>218,114</td><td>0.190</td><td>3.05</td></tr><tr><td>17</td><td>11,977,939</td><td>2,166,224</td><td>1,364,886</td><td>0.181</td><td>3.07</td></tr></tbody></table></div>
 <figure>
   <div class="wide"><div id="shares"></div></div>
-  <figcaption><strong>Figure 5.</strong> Share of all solutions that have a parent, and share with a queen in a corner. <span id="shares-note" aria-live="polite">Point at a board size to read its values.</span></figcaption>
+  <figcaption><strong>Figure 6.</strong> Share of all solutions that have a parent, and share with a queen in a corner. <span id="shares-note" aria-live="polite">Point at a board size to read its values.</span></figcaption>
 </figure>
-<p>From <var>n</var>&nbsp;=&nbsp;14 on, <var>n</var><var>p</var><sub><var>n</var></sub> stays between 3.0 and 3.2. Figure 6 suggests why. An entry near the middle of the array, with a middling value, lies between a great many pairs. By Lemma 1 a single pair one step off a diagonal is enough to block it. An entry close to a corner, near one end of the array and with an extreme value, lies between few.</p>
+<p>From <var>n</var>&nbsp;=&nbsp;14 on, <var>n</var><var>p</var><sub><var>n</var></sub> stays between 3.0 and 3.2. Figure 7 suggests why. An entry near the middle of the array, with a middling value, lies between a great many pairs. By Lemma 1 a single pair one step off a diagonal is enough to block it. An entry close to a corner, near one end of the array and with an extreme value, lies between few.</p>
 <figure>
   <div class="wide"><div id="heat"></div></div>
-  <figcaption><strong>Figure 6.</strong> For all 365,596 solutions at <var>n</var>&nbsp;=&nbsp;14, how often the queen on each square can be removed to leave a solution. Position runs down and value runs across.</figcaption>
+  <figcaption><strong>Figure 7.</strong> For all 365,596 solutions at <var>n</var>&nbsp;=&nbsp;14, how often the queen on each square can be removed to leave a solution. Position runs down and value runs across.</figcaption>
 </figure>
 <p>At <var>n</var>&nbsp;=&nbsp;14 there are 87,576 removable queens in all the solutions together. Of these, 54% stand in a corner and 88% stand within three steps of one, counting steps along rows and columns. The number of squares that close to a corner doesn&rsquo;t grow with the board, and each holds a queen in at most about one solution in <var>n</var>. If removable queens stay near the corners, the share of solutions that have one should shrink like 1/<var>n</var>. This is not a proof, and 17 is a small number to extrapolate from.</p>
 <div class="claim">
@@ -147,7 +167,7 @@
 <p>A full ancestral search would start from one small board and keep only what it grows. The fundamental solution for <var>n</var>&nbsp;=&nbsp;4 is the natural start. We also tested the rule the project first used, called <code>ExpanderV1</code> in the code. It comes straight from the array view: rotate the array cyclically, which need not leave a solution, then insert the new largest value at any position.</p>
 <figure>
   <div class="wide"><div id="tree"></div></div>
-  <figcaption><strong>Figure 7.</strong> Every fundamental solution from <var>n</var>&nbsp;=&nbsp;4 to 8, joined to its parents. Heavy green outlines can be traced back to <var>n</var>&nbsp;=&nbsp;4. Dashed outlines are orphans. Thin solid outlines have a parent but no line back to <var>n</var>&nbsp;=&nbsp;4.</figcaption>
+  <figcaption><strong>Figure 8.</strong> Every fundamental solution from <var>n</var>&nbsp;=&nbsp;4 to 8, joined to its parents. Heavy green outlines can be traced back to <var>n</var>&nbsp;=&nbsp;4. Dashed outlines are orphans. Thin solid outlines have a parent but no line back to <var>n</var>&nbsp;=&nbsp;4.</figcaption>
 </figure>
 <div class="scroll"><table>
 <caption>Fundamental solutions reached by each method</caption>
@@ -162,7 +182,7 @@
 <figure>
   <p style="font:1rem var(--ui);margin:0 0 .35rem">Prefixes of a solution: values stay put</p>
   <div data-array="1,4,6,3"></div><br><div data-array="1,4,6,3,0"></div><br><div data-array="1,4,6,3,0,2"></div><br><div data-array="1,4,6,3,0,2,5"></div>
-  <figcaption><strong>Figure 8.</strong> The last steps of backtracking to the solution in Figure 1. Compare Figure 2, where the values shift.</figcaption>
+  <figcaption><strong>Figure 9.</strong> The last steps of backtracking to the solution in Figure 1. Compare Figure 3, where the values shift.</figcaption>
 </figure>
 
 <h2>8. Related work</h2>
@@ -180,7 +200,7 @@
 </ol>
 
 <h2>Data and code</h2>
-<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 6, <code>lineages.py</code> for Section 6 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
+<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 7, <code>lineages.py</code> for Section 6 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
 
 <h2>Use of AI</h2>
 <p>The ancestral approach, the use of arrays to compare boards of different sizes, and the original Java programs are the author&rsquo;s. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 3 and 4, drew the figures, searched the literature and drafted this text.</p>
