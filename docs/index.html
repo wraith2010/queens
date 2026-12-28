@@ -45,6 +45,8 @@
 <div class="play">
   <div>
     <div id="grow-board"></div>
+    <p class="strip-label">The same board as an array: the position is the row, the value is the column.</p>
+    <div id="grow-array"></div>
   </div>
   <div class="controls">
     <p><label for="grow-size">Board size</label> <select id="grow-size"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></p>
@@ -56,7 +58,8 @@
     <p class="status" id="grow-status" role="status"></p>
     <figure class="small" id="grow-result" hidden>
       <div id="grow-small"></div>
-      <figcaption>The board that is left</figcaption>
+      <figcaption>The board that is left, and its array. Shaded values dropped by 1.</figcaption>
+      <div id="grow-small-array"></div>
     </figure>
   </div>
 </div>
@@ -66,6 +69,7 @@
 </main>
 <footer>By Ben Mitchell. The code, including the original Java project, is <a href="https://github.com/wraith2010/queens">on GitHub</a>.</footer>
 <script src="queens.js"></script>
+<script src="figures.js"></script>
 <script src="boards.js"></script>
 </body>
 </html>
