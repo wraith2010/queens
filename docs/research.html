@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which n-queens solutions contain a smaller one?</title>
+<meta name="description" content="A working paper on growing n-queens solutions from smaller solutions, with a proof that it cannot find them all.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">The n-queens problem</a>
+  <a href="index.html">Play</a>
+  <a href="learn.html">Learn</a>
+  <a href="research.html" aria-current="page">Research</a>
+  <a href="https://github.com/wraith2010/queens">Code</a>
+</header>
+<main>
+
+<article class="paper">
+<h1>Which <span class="whole"><var>n</var>-queens</span> solutions contain a smaller one?</h1>
+<p class="authors">Ben Mitchell<br>Working draft, December 2026. Not peer reviewed.</p>
+
+<section class="abstract">
+<h2 style="margin-top:0.5rem">Abstract</h2>
+<p>Removing a queen from an <var>n</var>-queens solution, together with her row and column, leaves <var>n</var>&nbsp;&minus;&nbsp;1 queens on a board one size smaller. We call the smaller board a parent if it is also a solution, and we ask whether every solution can be grown by adding queens to parents. It can't. We characterize the queens whose removal leaves a parent, and prove that for every <var>n</var>&nbsp;&ge;&nbsp;7 divisible by neither 2 nor 3 there is a solution with no parent. We count the solutions with a parent for every <var>n</var> up to 17. Their share falls from one half at <var>n</var>&nbsp;=&nbsp;7 to 18% at <var>n</var>&nbsp;=&nbsp;17, and the counts suggest it shrinks in proportion to 1/<var>n</var>. No solution for <var>n</var>&nbsp;&ge;&nbsp;8 can be traced back to <var>n</var>&nbsp;=&nbsp;4 through parents alone.</p>
+</section>
+
+<h2>1. Introduction</h2>
+<p>The <var>n</var>-queens problem asks for all ways to place <var>n</var> queens on an <var>n</var>&nbsp;&times;&nbsp;<var>n</var> board so that no two share a row, column or diagonal. Bell and Stevens [1] survey its history and results. Counting the solutions is hard in practice: the largest board counted so far is <var>n</var>&nbsp;=&nbsp;27 [9], a count recently reported as confirmed [12].</p>
+<p>This work began with a hope. Exhaustive search treats every board size as a new problem. If the solutions for <var>n</var> could instead be grown from the solutions for <var>n</var>&nbsp;&minus;&nbsp;1, each size would build on the last, and the search would be limited to boards descended from known solutions. We call this the <em>ancestral approach</em>.</p>
+<p>We show that the approach is incomplete, and say how incomplete. The contributions are:</p>
+<ul>
+  <li>a condition for when a queen can be removed to leave a solution (Section 2);</li>
+  <li>an explicit solution with no parent, for infinitely many board sizes (Section 3);</li>
+  <li>exact counts of solutions with a parent up to <var>n</var>&nbsp;=&nbsp;17, and of their lineages up to <var>n</var>&nbsp;=&nbsp;12 (Sections 4 and 5).</li>
+</ul>
+
+<h2>2. Parents and orphans</h2>
+<p>Number rows and columns from 0. A solution of size <var>n</var> is a set of <var>n</var> queens (<var>r</var>, <var>c</var>), one in each row and column, with no two on a diagonal. To <em>remove</em> a queen, delete her row and her column and close the gaps.</p>
+<div class="claim">
+<p><strong>Definition.</strong> A solution of size <var>n</var>&nbsp;&minus;&nbsp;1 is a <em>parent</em> of a solution of size <var>n</var> if removing one queen from the larger gives the smaller. A solution with no parent is an <em>orphan</em>.</p>
+</div>
+<p>Adding a queen at any position is the reverse of removing one. An orphan therefore can't be reached by adding one queen to any smaller solution, whichever new row and column are chosen. Mirrors and rotations carry parents to parents, so being an orphan is a property of the fundamental solution.</p>
+<div class="row small">
+  <figure><div data-board="0,2,4,1,3" data-parents></div><figcaption>A solution of size 5 with a parent. Removing the outlined queen leaves a solution.</figcaption></figure>
+  <figure><div data-board="4,6,1,3,5,0,2" data-parents></div><figcaption>An orphan of size 7. No queen can be removed to leave a solution.</figcaption></figure>
+</div>
+
+<p>Say that a queen&rsquo;s row <em>separates</em> two others if it lies strictly between their rows, and likewise for her column.</p>
+<div class="claim">
+<p><strong>Lemma 1.</strong> Let <var>q</var> be a queen in a solution. Removing <var>q</var> fails to leave a solution if and only if there are two other queens, &Delta;<var>r</var> rows and &Delta;<var>c</var> columns apart, such that either</p>
+<ul>
+  <li>&Delta;<var>r</var>&nbsp;=&nbsp;&Delta;<var>c</var>&nbsp;+&nbsp;1, and <var>q</var> separates them by row but not by column; or</li>
+  <li>&Delta;<var>c</var>&nbsp;=&nbsp;&Delta;<var>r</var>&nbsp;+&nbsp;1, and <var>q</var> separates them by column but not by row.</li>
+</ul>
+</div>
+<p><em>Proof.</em> The remaining queens still occupy distinct rows and columns, so only diagonals matter. Removing <var>q</var> lowers &Delta;<var>r</var> by 1 if her row separates the pair and leaves it alone otherwise, and the same holds for &Delta;<var>c</var> and her column. In a solution &Delta;<var>r</var>&nbsp;&ne;&nbsp;&Delta;<var>c</var>. If both change or neither does, they stay unequal. If exactly one changes, they become equal exactly when it was larger by 1. &#8718;</p>
+<div class="claim">
+<p><strong>Corollary 2.</strong> A solution with a queen in a corner has a parent.</p>
+</div>
+<p><em>Proof.</em> The row and column of a corner queen lie on the edge of the board, so they separate no pair. &#8718;</p>
+<p>Engelhardt records this case on his website [4]. Other queens can leave a parent too: Section 4 counts many solutions that have a parent but no queen in a corner.</p>
+
+<h2>3. Orphans exist for infinitely many sizes</h2>
+<div class="claim">
+<p><strong>Theorem 3.</strong> Let <var>n</var>&nbsp;&ge;&nbsp;7 be divisible by neither 2 nor 3. Put <var>t</var>&nbsp;=&nbsp;2 if <var>n</var>&nbsp;&equiv;&nbsp;5 (mod 6), and <var>t</var> = max(2, (<var>n</var>&nbsp;&minus;&nbsp;1)/6) if <var>n</var>&nbsp;&equiv;&nbsp;1 (mod 6). The board with a queen at row <var>i</var>, column (2<var>i</var>&nbsp;+&nbsp;2<var>t</var>) mod <var>n</var>, for 0 &le; <var>i</var> &lt; <var>n</var>, is a solution and an orphan.</p>
+</div>
+<p><em>Proof.</em> That the board is a solution is classical. The multipliers 2, 2&nbsp;+&nbsp;1 and 2&nbsp;&minus;&nbsp;1 are all coprime to <var>n</var>, so the columns, the sums and the differences of row and column are each distinct modulo <var>n</var>.</p>
+<p>Write <var>n</var>&nbsp;=&nbsp;2<var>m</var>&nbsp;+&nbsp;1. Going down the rows, the queens form three runs, and within each run the column rises by 2 from one row to the next:</p>
+<ul>
+  <li>rows 0 to <var>m</var>&nbsp;&minus;&nbsp;<var>t</var>, with the even columns 2<var>t</var> to 2<var>m</var>;</li>
+  <li>rows <var>m</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;1 to 2<var>m</var>&nbsp;&minus;&nbsp;<var>t</var>, with the odd columns 1 to 2<var>m</var>&nbsp;&minus;&nbsp;1;</li>
+  <li>rows 2<var>m</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;1 to 2<var>m</var>, with the even columns 0 to 2<var>t</var>&nbsp;&minus;&nbsp;2.</li>
+</ul>
+<p>Neighbors in a run are 1 row and 2 columns apart. No row lies between them, so by Lemma 1 they block the removal of the queen in the column between them. The second run blocks the even columns 2 to 2<var>m</var>&nbsp;&minus;&nbsp;2. The first blocks the odd columns 2<var>t</var>&nbsp;+&nbsp;1 to 2<var>m</var>&nbsp;&minus;&nbsp;1, and the third the odd columns 1 to 2<var>t</var>&nbsp;&minus;&nbsp;3. That leaves the queens in columns 0, 2<var>m</var> and 2<var>t</var>&nbsp;&minus;&nbsp;1, which stand in rows 2<var>m</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;1, <var>m</var>&nbsp;&minus;&nbsp;<var>t</var> and <var>m</var>. The table gives a pair that blocks each of them by Lemma 1.</p>
+<div class="scroll"><table>
+<caption>Pairs of queens, as (row, column), that block the last three removals</caption>
+<thead><tr><th>Column of the queen</th><th>First of the pair</th><th>Second of the pair</th><th>Rows apart</th><th>Columns apart</th></tr></thead>
+<tbody>
+<tr><th colspan="5" style="text-align:left"><var>n</var>&nbsp;&equiv;&nbsp;5 (mod 6), <var>m</var>&nbsp;=&nbsp;3<var>q</var>&nbsp;+&nbsp;2, <var>t</var>&nbsp;=&nbsp;2</th></tr>
+<tr><td>0</td><td>(<var>m</var>&nbsp;+&nbsp;<var>q</var>, 2<var>q</var>&nbsp;+&nbsp;3)</td><td>(2<var>m</var>, 2)</td><td>2<var>q</var>&nbsp;+&nbsp;2</td><td>2<var>q</var>&nbsp;+&nbsp;1</td></tr>
+<tr><td>2<var>m</var></td><td>(<var>m</var>&nbsp;&minus;&nbsp;3, 2<var>m</var>&nbsp;&minus;&nbsp;2)</td><td>(2<var>m</var>&nbsp;&minus;&nbsp;<var>q</var>&nbsp;&minus;&nbsp;3, 2<var>m</var>&nbsp;&minus;&nbsp;2<var>q</var>&nbsp;&minus;&nbsp;3)</td><td>2<var>q</var>&nbsp;+&nbsp;2</td><td>2<var>q</var>&nbsp;+&nbsp;1</td></tr>
+<tr><td>3</td><td>(<var>q</var>&nbsp;+&nbsp;1, 2<var>q</var>&nbsp;+&nbsp;6)</td><td>(<var>m</var>&nbsp;+&nbsp;1, 5)</td><td>2<var>q</var>&nbsp;+&nbsp;2</td><td>2<var>q</var>&nbsp;+&nbsp;1</td></tr>
+<tr><th colspan="5" style="text-align:left"><var>n</var>&nbsp;&equiv;&nbsp;1 (mod 6), <var>m</var>&nbsp;=&nbsp;3<var>q</var>, <var>t</var> = max(2, <var>q</var>)</th></tr>
+<tr><td>0</td><td>(2<var>q</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;1, 4<var>q</var>&nbsp;+&nbsp;2)</td><td>(6<var>q</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;+&nbsp;2, 2)</td><td>4<var>q</var>&nbsp;+&nbsp;1</td><td>4<var>q</var></td></tr>
+<tr><td>2<var>m</var></td><td>(3<var>q</var>&nbsp;&minus;&nbsp;<var>t</var>&nbsp;&minus;&nbsp;1, 6<var>q</var>&nbsp;&minus;&nbsp;2)</td><td>(7<var>q</var>&nbsp;&minus;&nbsp;<var>t</var>, 2<var>q</var>&nbsp;&minus;&nbsp;2)</td><td>4<var>q</var>&nbsp;+&nbsp;1</td><td>4<var>q</var></td></tr>
+<tr><td>2<var>t</var>&nbsp;&minus;&nbsp;1</td><td>(<var>q</var>&nbsp;&minus;&nbsp;1, 2<var>t</var>&nbsp;+&nbsp;2<var>q</var>&nbsp;&minus;&nbsp;2)</td><td>(3<var>q</var>&nbsp;&minus;&nbsp;1, 2<var>t</var>&nbsp;&minus;&nbsp;3)</td><td>2<var>q</var></td><td>2<var>q</var>&nbsp;+&nbsp;1</td></tr>
+</tbody></table></div>
+<p>In the last line the queen separates the pair by column but not by row. In every other line she separates it by row but not by column. All the positions lie on the board when <var>n</var>&nbsp;&ge;&nbsp;7, so every removal is blocked. &#8718;</p>
+<p>A program checks the pairs in this proof for every eligible <var>n</var> up to 3,000, and tries every removal directly for <var>n</var> up to 250.</p>
+<div class="claim">
+<p><strong>Corollary 4.</strong> No method that builds the solutions of size <var>n</var> only by adding one queen to solutions of size <var>n</var>&nbsp;&minus;&nbsp;1 is complete for all <var>n</var>. It misses solutions for infinitely many <var>n</var>, even when it starts from every solution of size <var>n</var>&nbsp;&minus;&nbsp;1.</p>
+</div>
+
+<h2>4. How many solutions have a parent?</h2>
+<p>We generated every solution for <var>n</var> up to 17 by backtracking and tried every removal. The totals agree with the published counts [7, 8]. Orphans occur for every <var>n</var> from 7 to 17, including the sizes that Theorem 3 does not cover.</p>
+<div class="scroll"><table>
+<caption>Solutions with a parent. The first three counts are of fundamental solutions. The share <var>p</var><sub><var>n</var></sub> is taken over all solutions.</caption>
+<thead><tr><th><var>n</var></th><th>Fundamental solutions</th><th>With a parent</th><th>With a queen in a corner</th><th>Share with a parent, <var>p</var><sub><var>n</var></sub></th><th><var>n</var>&nbsp;&times;&nbsp;<var>p</var><sub><var>n</var></sub></th></tr></thead>
+<tbody><tr><td>5</td><td>2</td><td>2</td><td>1</td><td>1.000</td><td>5.00</td></tr><tr><td>6</td><td>1</td><td>1</td><td>0</td><td>1.000</td><td>6.00</td></tr><tr><td>7</td><td>6</td><td>3</td><td>2</td><td>0.500</td><td>3.50</td></tr><tr><td>8</td><td>12</td><td>3</td><td>2</td><td>0.261</td><td>2.09</td></tr><tr><td>9</td><td>46</td><td>22</td><td>14</td><td>0.489</td><td>4.40</td></tr><tr><td>10</td><td>92</td><td>45</td><td>32</td><td>0.497</td><td>4.97</td></tr><tr><td>11</td><td>341</td><td>77</td><td>48</td><td>0.224</td><td>2.46</td></tr><tr><td>12</td><td>1,787</td><td>435</td><td>250</td><td>0.244</td><td>2.93</td></tr><tr><td>13</td><td>9,233</td><td>2,389</td><td>1,380</td><td>0.259</td><td>3.37</td></tr><tr><td>14</td><td>45,752</td><td>10,385</td><td>5,946</td><td>0.227</td><td>3.18</td></tr><tr><td>15</td><td>285,053</td><td>57,191</td><td>34,758</td><td>0.201</td><td>3.01</td></tr><tr><td>16</td><td>1,846,955</td><td>351,620</td><td>218,114</td><td>0.190</td><td>3.05</td></tr><tr><td>17</td><td>11,977,939</td><td>2,166,224</td><td>1,364,886</td><td>0.181</td><td>3.07</td></tr></tbody></table></div>
+<p>From <var>n</var>&nbsp;=&nbsp;14 on, <var>n</var><var>p</var><sub><var>n</var></sub> stays between 3.0 and 3.2. A rough argument suggests why. Most solutions have on the order of <var>n</var> pairs of queens that are one step off a diagonal, at all distances. A queen well inside the board separates many of them, and by Lemma 1 a single badly placed pair is enough to block her. A queen close to a corner separates few. Only a bounded number of squares lie within a fixed distance of the corners, and each holds a queen with probability of order 1/<var>n</var>. This is not a proof, and 17 is a small number to extrapolate from.</p>
+<div class="claim">
+<p><strong>Conjecture 5.</strong> The share of solutions with a parent tends to 0, and <var>n</var><var>p</var><sub><var>n</var></sub> tends to a positive constant.</p>
+</div>
+
+<h2>5. Lineages</h2>
+<p>A full ancestral search would start from one small board and keep only what it grows. The fundamental solution for <var>n</var>&nbsp;=&nbsp;4 is the natural start. We also tested the rule the project first used, called <code>ExpanderV1</code> in the code. It rotates the rows of a smaller solution cyclically, which need not leave a solution, and then adds a queen in the new last column.</p>
+<div class="scroll"><table>
+<caption>Fundamental solutions reached by each method</caption>
+<thead><tr><th><var>n</var></th><th>Fundamental solutions</th><th>With a parent</th><th>Traced to <var>n</var>&nbsp;=&nbsp;4 by parents</th><th>Longest chain of parents</th><th>Reached by the rotation rule</th><th>Traced to <var>n</var>&nbsp;=&nbsp;4 by the rotation rule</th></tr></thead>
+<tbody><tr><td>5</td><td>2</td><td>2</td><td>2</td><td>1</td><td>2</td><td>2</td></tr><tr><td>6</td><td>1</td><td>1</td><td>1</td><td>2</td><td>1</td><td>1</td></tr><tr><td>7</td><td>6</td><td>3</td><td>3</td><td>3</td><td>4</td><td>4</td></tr><tr><td>8</td><td>12</td><td>3</td><td>0</td><td>1</td><td>7</td><td>0</td></tr><tr><td>9</td><td>46</td><td>22</td><td>0</td><td>2</td><td>27</td><td>0</td></tr><tr><td>10</td><td>92</td><td>45</td><td>0</td><td>3</td><td>65</td><td>0</td></tr><tr><td>11</td><td>341</td><td>77</td><td>0</td><td>4</td><td>102</td><td>0</td></tr><tr><td>12</td><td>1,787</td><td>435</td><td>0</td><td>5</td><td>624</td><td>0</td></tr></tbody></table></div>
+<p>Both lines from <var>n</var>&nbsp;=&nbsp;4 end at <var>n</var>&nbsp;=&nbsp;7. Nothing at <var>n</var>&nbsp;=&nbsp;8 descends from them. The rotation rule finds more than plain insertion from <var>n</var>&nbsp;=&nbsp;7 on, because it can repair a board that is not itself a solution, but it is incomplete too. The &ldquo;reached&rdquo; column applies the rule to every solution of size <var>n</var>&nbsp;&minus;&nbsp;1 in every orientation, which is more generous than the original program.</p>
+<p>Other lines do continue. From <var>n</var>&nbsp;=&nbsp;8 to 12 the longest chain grows by one generation at each size, so the longest lineages at <var>n</var>&nbsp;=&nbsp;12 begin with an orphan at <var>n</var>&nbsp;=&nbsp;7. Whether some lineage goes on forever is open here.</p>
+
+<h2>6. What a complete method needs</h2>
+<p>The trouble is the demand that every ancestor be a solution. By Lemma 1, the ancestors of an orphan are boards with a conflict that the next queen repairs, by pushing the clashing pair one step off their diagonal. A complete ancestral search must keep such damaged boards as well, and the more it keeps, the closer it comes to searching everything.</p>
+<p>Backtracking resolves this another way. Its ancestors are partial boards: <var>k</var> queens in the first <var>k</var> rows of the full-size board. Removing the last queen from a partial board always leaves a valid one, since no rows or columns close up. Every solution then has a complete line of ancestors, and nothing is missed. What fails is not the idea of ancestry but the choice of smaller solutions as the ancestors.</p>
+
+<h2>7. Related work</h2>
+<p>The closest work we know of is Engelhardt&rsquo;s. His &ldquo;evolution trees&rdquo; [4], also the subject of a 2010 magazine article [3], relate solutions through group actions such as shifts, reflections and dilations, which he had earlier used to speed up exhaustive search [6]. The same web page notes that removing a corner queen gives a solution of size <var>n</var>&nbsp;&minus;&nbsp;1, which is our Corollary 2. We have read the web page but not the magazine article.</p>
+<p>Rivin and Zabih [10] count solutions by dynamic programming over sets of occupied lines, which also reuses smaller subproblems, though not smaller solutions. Gent, Jefferson and Nightingale [5] show that completing a partly filled board is NP-complete. Their problem fixes the board size, while ours changes it. Simkin [11] gives the asymptotic number of solutions, and Bowtell and Keevash [2] treat the toroidal case, whose linear solutions are the source of Theorem 3.</p>
+<p>We searched the literature for Lemma 1, Theorem 3 and the counts in Section 4 and did not find them. That search was limited to what is available online, so earlier work may exist. The arguments are elementary, and we make no stronger claim of priority.</p>
+
+<h2>8. Open questions</h2>
+<ol>
+  <li>Does every <var>n</var>&nbsp;&ge;&nbsp;7 have an orphan? Theorem 3 covers one third of all sizes, and the counts cover <var>n</var> up to 17.</li>
+  <li>Is Conjecture 5 true, and what is the constant?</li>
+  <li>Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next?</li>
+  <li>How many damaged boards must an ancestral search keep to be complete?</li>
+</ol>
+
+<h2>Data and code</h2>
+<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 4, <code>lineages.py</code> for Section 5 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
+
+<h2>Use of AI</h2>
+<p>The ancestral approach and the original Java programs are the author&rsquo;s. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 2 and 3, searched the literature and drafted this text.</p>
+
+<h2>References</h2>
+<ol class="references">
+  <li>J. Bell and B. Stevens, A survey of known results and research areas for <var>n</var>-queens, <cite>Discrete Mathematics</cite> 309 (2009), 1&ndash;31. <a href="https://doi.org/10.1016/j.disc.2007.12.043">doi:10.1016/j.disc.2007.12.043</a></li>
+  <li>C. Bowtell and P. Keevash, The <var>n</var>-queens problem, preprint (2021). <a href="https://arxiv.org/abs/2109.08083">arXiv:2109.08083</a></li>
+  <li>M. Engelhardt, Der Stammbaum der L&ouml;sungen des Damenproblems, <cite>Spektrum der Wissenschaft</cite>, August 2010, 68&ndash;71.</li>
+  <li>M. Engelhardt, Evolution trees, <a href="https://nqueens.de/sub/EvolutTree.en.html">nqueens.de</a>, last changed 2015.</li>
+  <li>I. P. Gent, C. Jefferson and P. Nightingale, Complexity of <var>n</var>-queens completion, <cite>Journal of Artificial Intelligence Research</cite> 59 (2017), 815&ndash;848. <a href="https://doi.org/10.1613/jair.5512">doi:10.1613/jair.5512</a></li>
+  <li>M. R. Engelhardt, A group-based search for solutions of the <var>n</var>-queens problem, <cite>Discrete Mathematics</cite> 307 (2007), 2535&ndash;2551. <a href="https://doi.org/10.1016/j.disc.2007.01.007">doi:10.1016/j.disc.2007.01.007</a></li>
+  <li>OEIS Foundation, Sequence A000170, <a href="https://oeis.org/A000170">oeis.org/A000170</a>.</li>
+  <li>OEIS Foundation, Sequence A002562, <a href="https://oeis.org/A002562">oeis.org/A002562</a>.</li>
+  <li>T. B. Preu&szlig;er and M. R. Engelhardt, Putting queens in carry chains, No. 27, <cite>Journal of Signal Processing Systems</cite> 88 (2017), 185&ndash;201. <a href="https://doi.org/10.1007/s11265-016-1176-8">doi:10.1007/s11265-016-1176-8</a></li>
+  <li>I. Rivin and R. Zabih, A dynamic programming solution to the <var>n</var>-queens problem, <cite>Information Processing Letters</cite> 41 (1992).</li>
+  <li>M. Simkin, The number of <var>n</var>-queens configurations, preprint (2021). <a href="https://arxiv.org/abs/2107.13460">arXiv:2107.13460</a></li>
+  <li>G. Yao and Y. Li, High-performance N-queens solver on GPU: iterative DFS with zero bank conflicts, preprint (2025). <a href="https://arxiv.org/abs/2511.12009">arXiv:2511.12009</a></li>
+</ol>
+</article>
+
+</main>
+<footer>By Ben Mitchell. The code, including the original Java project, is <a href="https://github.com/wraith2010/queens">on GitHub</a>.</footer>
+<script src="queens.js"></script>
+<script src="boards.js"></script>
+</body>
+</html>

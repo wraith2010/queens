@@ -1,0 +1,41 @@
+// Run with: node --test research/*.test.js
+const test = require("node:test");
+const assert = require("node:assert");
+const Q = require("../docs/queens.js");
+
+// https://oeis.org/A000170 and https://oeis.org/A002562
+const ALL = [1, 0, 0, 2, 10, 4, 40, 92, 352, 724, 2680];
+const FUNDAMENTAL = [1, 0, 0, 1, 2, 1, 6, 12, 46, 92, 341];
+
+test("finds every known solution", () => {
+  for (let n = 1; n <= 11; n++) {
+    assert.equal(Q.solve(n).length, ALL[n - 1]);
+    assert.equal(Q.fundamental(n).length, FUNDAMENTAL[n - 1]);
+  }
+});
+
+test("counts solutions with a parent, as in the paper's table", () => {
+  const withParent = { 5: 2, 6: 1, 7: 3, 8: 3, 9: 22, 10: 45, 11: 77 };
+  for (const n in withParent) {
+    const found = Q.fundamental(Number(n)).filter((b) => Q.parentRows(b).length);
+    assert.equal(found.length, withParent[n]);
+  }
+});
+
+test("removes a queen with its row and column", () => {
+  assert.deepEqual(Q.removeQueen([1, 3, 0, 2], 2), [0, 2, 1]);
+});
+
+test("completes a partial board, or says it can't", () => {
+  const done = Q.complete([-1, 3, -1, -1, -1, -1, -1, -1]);
+  assert.ok(Q.isSolution(done));
+  assert.equal(done[1], 3);
+  assert.equal(Q.complete([0, -1, -1, -1]), null);
+  assert.equal(Q.complete([0, 1, -1, -1, -1]), null);
+});
+
+test("the search ends on a solution", () => {
+  const steps = Q.searchSteps(6, 1000);
+  assert.equal(steps.at(-1).kind, "solved");
+  assert.ok(Q.isSolution(steps.at(-1).board));
+});

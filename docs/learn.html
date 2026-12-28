@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn about the n-queens problem</title>
+<meta name="description" content="What the n-queens problem is, where it came from, how computers solve it and what is still unknown.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <a href="index.html">The n-queens problem</a>
+  <a href="index.html">Play</a>
+  <a href="learn.html" aria-current="page">Learn</a>
+  <a href="research.html">Research</a>
+  <a href="https://github.com/wraith2010/queens">Code</a>
+</header>
+<main>
+
+<h1>What is the <span class="whole">n-queens</span> problem?</h1>
+<p class="lead">Place eight queens on a chessboard so that no two attack each other. That is the whole puzzle. Swap eight for any number, on a board of that size, and it becomes the n-queens problem.</p>
+
+<h2>The rules</h2>
+<p>A queen attacks any distance along her row, her column and her two diagonals. A solution on a board with <var>n</var> rows and <var>n</var> columns has <var>n</var> queens, with no two sharing any of those lines.</p>
+<div class="row">
+  <figure><div data-board="0,4,7,5,2,6,1,3"></div><figcaption>A solution for eight queens.</figcaption></figure>
+  <figure><div data-board="0,4,7,5,2,6,3,1"></div><figcaption>Not a solution. The red queens attack each other.</figcaption></figure>
+</div>
+<p>Two queens can't share a row, so every row holds exactly one, and so does every column. A solution can therefore be written as a list of columns. The first board above is 1, 5, 8, 6, 3, 7, 2, 4: the queen in row 1 is in column 1, the queen in row 2 is in column 5, and so on.</p>
+
+<h2>Which boards have a solution?</h2>
+<p>One queen on a single square works. Two queens on a 2 by 2 board always attack each other, and three on a 3 by 3 board can't avoid it either. Every larger board has at least one solution.</p>
+<div class="row small">
+  <figure><div data-board="1,3,0,2"></div><figcaption>The solution for four queens.</figcaption></figure>
+  <figure><div data-board="2,0,3,1"></div><figcaption>Its mirror image.</figcaption></figure>
+</div>
+
+<h2>When are two solutions the same?</h2>
+<p>Turn or mirror a solution and you get another solution. The two boards above are really one idea seen from two sides. Counting each family of turns and mirrors once gives the <strong>fundamental</strong> solutions. Eight queens have 92 solutions, but only 12 fundamental ones.</p>
+<p>Most families have eight members. Some have fewer, because the board looks the same after a half turn. That is why 92 is less than 12 times 8.</p>
+
+<div class="scroll"><table>
+<caption>Number of solutions, from the On-Line Encyclopedia of Integer Sequences (<a href="https://oeis.org/A002562">A002562</a> and <a href="https://oeis.org/A000170">A000170</a>)</caption>
+<thead><tr><th>Board size</th><th>Fundamental solutions</th><th>All solutions</th></tr></thead>
+<tbody><tr><td>1</td><td>1</td><td>1</td></tr><tr><td>2</td><td>0</td><td>0</td></tr><tr><td>3</td><td>0</td><td>0</td></tr><tr><td>4</td><td>1</td><td>2</td></tr><tr><td>5</td><td>2</td><td>10</td></tr><tr><td>6</td><td>1</td><td>4</td></tr><tr><td>7</td><td>6</td><td>40</td></tr><tr><td>8</td><td>12</td><td>92</td></tr><tr><td>9</td><td>46</td><td>352</td></tr><tr><td>10</td><td>92</td><td>724</td></tr><tr><td>11</td><td>341</td><td>2,680</td></tr><tr><td>12</td><td>1,787</td><td>14,200</td></tr><tr><td>13</td><td>9,233</td><td>73,712</td></tr><tr><td>14</td><td>45,752</td><td>365,596</td></tr><tr><td>15</td><td>285,053</td><td>2,279,184</td></tr><tr><td>16</td><td>1,846,955</td><td>14,772,512</td></tr></tbody></table></div>
+<p>The counts don't always rise. Six queens have fewer solutions than five.</p>
+
+<h2>How to find every solution</h2>
+<p><strong>Brute force.</strong> Eight queens can sit on 64 squares in 4,426,165,368 ways. Allowing one queen per row and column cuts that to 8&nbsp;&times;&nbsp;7&nbsp;&times;&nbsp;6&nbsp;&times;&nbsp;5&nbsp;&times;&nbsp;4&nbsp;&times;&nbsp;3&nbsp;&times;&nbsp;2&nbsp;&times;&nbsp;1&nbsp;=&nbsp;40,320 boards. That is easy for a computer at size 8, but the number explodes as the board grows.</p>
+<p><strong>Backtracking.</strong> Fill the board one row at a time. As soon as a row has no safe square, go back and move the queen before it. Every board that starts with the same mistake is skipped at once, and no solution is missed.</p>
+
+<div class="play">
+  <div id="search-board"></div>
+  <div class="controls">
+    <p>Watch backtracking find its first solution for six queens.</p>
+    <div class="buttons">
+      <button type="button" id="search-run">Play</button>
+      <button type="button" id="search-back">Back</button>
+      <button type="button" id="search-next">Next</button>
+    </div>
+    <p class="status" id="search-status"></p>
+  </div>
+</div>
+
+<h2>A short history</h2>
+<dl class="years">
+  <dt>1848</dt><dd>Max Bezzel, a German chess player, poses the eight queens puzzle in a Berlin chess magazine.</dd>
+  <dt>1850</dt><dd>Franz Nauck publishes all 92 solutions in the <cite>Illustrirte Zeitung</cite>, without proving there are no more. Carl Friedrich Gauss reads about the puzzle there and works on it in letters to a friend, but finds only some of the solutions. He was later wrongly credited with inventing it, a mistake Paul Campbell traced in 1977.</dd>
+  <dt>1874</dt><dd>James Glaisher proves that 92 is the full count. Emil Pauls proves it too, and shows that every board has a solution except sizes 2 and 3.</dd>
+  <dt>1918</dt><dd>George P&oacute;lya studies boards whose edges wrap around. He shows they have solutions only when the size can't be divided by 2 or 3.</dd>
+  <dt>1972</dt><dd>Edsger Dijkstra uses eight queens to teach structured programming. It has been a standard exercise in backtracking ever since.</dd>
+  <dt>2016</dt><dd>Thomas Preu&szlig;er and Matthias Engelhardt count the solutions for 27 queens with specialized hardware: 234,907,967,154,122,528. In 2025 Guangchao Yao and Yali Li report confirming it on graphics processors.</dd>
+  <dt>2017</dt><dd>Ian Gent, Christopher Jefferson and Peter Nightingale show that completing a board with some queens already placed is NP-complete, which puts it among the famously hard problems of computing.</dd>
+  <dt>2021</dt><dd>Michael Simkin shows that for a large board the number of solutions is roughly (0.143<var>n</var>)<sup><var>n</var></sup>.</dd>
+</dl>
+
+<h2>Easy to state, still open</h2>
+<p>Finding one solution is easy at any size, because there are direct recipes for it. Counting them all is hard. No simple formula for the exact count is known, and 27 is the largest board counted so far.</p>
+<p>That gap is what drew me in. If solutions for one size could be built from those for the size before, counting might get easier. <a href="research.html">Here is what happened when I tried</a>.</p>
+
+<h2>Sources</h2>
+<ul>
+  <li>P. J. Campbell, <a href="https://doi.org/10.1016/0315-0860(77)90076-3">Gauss and the eight queens problem</a>, <cite>Historia Mathematica</cite> 4 (1977), 397&ndash;404.</li>
+  <li>J. Bell and B. Stevens, <a href="https://doi.org/10.1016/j.disc.2007.12.043">A survey of known results and research areas for <var>n</var>-queens</a>, <cite>Discrete Mathematics</cite> 309 (2009), 1&ndash;31. The best place to read further.</li>
+  <li>C. Bowtell and P. Keevash, <a href="https://arxiv.org/abs/2109.08083">The <var>n</var>-queens problem</a>, 2021. Its introduction covers the early history.</li>
+  <li>I. P. Gent, C. Jefferson and P. Nightingale, <a href="https://doi.org/10.1613/jair.5512">Complexity of <var>n</var>-queens completion</a>, <cite>Journal of Artificial Intelligence Research</cite> 59 (2017), 815&ndash;848.</li>
+  <li>T. B. Preu&szlig;er and M. R. Engelhardt, <a href="https://doi.org/10.1007/s11265-016-1176-8">Putting queens in carry chains, No. 27</a>, <cite>Journal of Signal Processing Systems</cite> 88 (2017), 185&ndash;201.</li>
+  <li>M. Simkin, <a href="https://arxiv.org/abs/2107.13460">The number of <var>n</var>-queens configurations</a>, 2021.</li>
+  <li>G. Yao and Y. Li, <a href="https://arxiv.org/abs/2511.12009">High-performance N-queens solver on GPU</a>, 2025.</li>
+  <li>O.-J. Dahl, E. W. Dijkstra and C. A. R. Hoare, <cite>Structured Programming</cite>, Academic Press, 1972, 72&ndash;82.</li>
+</ul>
+
+</main>
+<footer>By Ben Mitchell. The code, including the original Java project, is <a href="https://github.com/wraith2010/queens">on GitHub</a>.</footer>
+<script src="queens.js"></script>
+<script src="boards.js"></script>
+</body>
+</html>
