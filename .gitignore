@@ -33,3 +33,4 @@
 /queens-web/.settings/org.eclipse.core.resources.prefs
 /queens-web/.settings/org.eclipse.jdt.core.prefs
 /queens-web/.settings/org.eclipse.m2e.core.prefs
+target/

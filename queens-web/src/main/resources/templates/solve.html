@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+
+<meta charset="UTF-8">
+<title th:text="${appName}"></title>
+
+<link th:href="@{/css/common.css}" rel="stylesheet" />
+<link th:href="@{/css/board.css}" rel="stylesheet" />
+
+</head>
+
+<body>
+	<header>
+		<h1 th:text="${appName}"></h1>
+		<nav th:replace="~{fragments/nav.html :: nav}"></nav>
+	</header>
+	<main>
+		<section>
+			<header>
+				<h2
+					th:text="'N = ' + ${n} + ': ' + ${fundamental} + ' fundamental, ' + ${all} + ' in total'"></h2>
+				<p>Queens are placed one row at a time, and a board is dropped as
+					soon as the next row has no safe square. Every solution is still
+					found, because only boards that can't be finished are dropped.</p>
+				<p th:if="${games.size() < fundamental}"
+					th:text="'Showing the first ' + ${games.size()} + '.'"></p>
+				<nav>
+					<a th:each="size : ${#numbers.sequence(4, 12)}"
+						th:href="@{/solve/{n}(n=${size})}" th:text="${size}"></a>
+				</nav>
+			</header>
+			<article th:each="game: ${games}">
+				<div th:replace="~{fragments/board.html :: board(${game}) }"></div>
+				<h3 th:text="${game}"></h3>
+			</article>
+		</section>
+	</main>
+</body>
+
+</html>

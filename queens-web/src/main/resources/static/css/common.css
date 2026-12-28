@@ -38,3 +38,24 @@ section article {
 section article header {
 	text-align: center;
 }
+
+nav a {
+	margin-right: 15px;
+}
+
+header nav a {
+	color: #A9431E;
+}
+
+main a, main header nav a {
+	color: #ffffff;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+th, td {
+	padding: 5px 15px;
+	text-align: right;
+}

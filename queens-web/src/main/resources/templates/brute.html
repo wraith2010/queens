@@ -8,19 +8,19 @@
 
 <link th:href="@{/css/common.css}" rel="stylesheet" />
 <link th:href="@{/css/board.css}" rel="stylesheet" />
-<link th:href="@{/css/brute.css}" rel="stylesheet" />
 
 </head>
 
 <body>
 	<header>
 		<h1 th:text="${appName}"></h1>
+		<nav th:replace="~{fragments/nav.html :: nav}"></nav>
 	</header>
 	<main>
 		<section style="display: flex;">
 			<header>
 				<h3
-					th:text="'N = ' + ${n} + '(' + ${fundamental[n-1]} + ')(' + ${all[n-1]} +')'"></h3>
+					th:text="'N = ' + ${n} + ': ' + ${fundamental[n-1]} + ' fundamental, ' + ${all[n-1]} + ' in total'"></h3>
 			</header>
 			<article th:each="game: ${games}">
 				<div th:replace="~{fragments/board.html :: board(${game}) }"></div>

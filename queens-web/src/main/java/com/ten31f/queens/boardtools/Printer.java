@@ -33,7 +33,7 @@ public class Printer {
 
 		for (int index = 0; index < filter.length; index++) {
 
-			if (board[index] != filter[index]) {
+			if (!board[index].equals(filter[index])) {
 				return false;
 			}
 

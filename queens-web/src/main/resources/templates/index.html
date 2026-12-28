@@ -13,12 +13,13 @@
 <body>
 	<header>
 		<h1 th:text="${appName}"></h1>
+		<nav th:replace="~{fragments/nav.html :: nav}"></nav>
 	</header>
 	<main>
 		<section style="flex: auto;">
 			<article>
 				<header>
-					<h2>A Simple Explaination</h2>
+					<h2>A Simple Explanation</h2>
 				</header>
 				<p>The eight queens puzzle is the problem of placing eight chess
 					queens on an 8×8 chess board so that no two queens threaten each
@@ -32,7 +33,7 @@
 					board. Solutions exist for all natural numbers n with the exception
 					of n = 2 and n = 3. Although the exact number of solutions is only
 					known for n ≤ 27, the asymptotic growth rate of the number of
-					solutions is approximately (0.143 n)n.</p>
+					solutions is approximately (0.143 n)<sup>n</sup>.</p>
 				<a href="https://en.wikipedia.org/wiki/Eight_queens_puzzle">From
 					wikipedia.org</a>
 				<figure>
@@ -47,7 +48,7 @@
 				<p>Fundamental Solutions counts all derivative solutions as a
 					single entry. Because the board is symmetrical almost every
 					solution can be mirrored, flipped, and rotated several times. The
-					two unique games depicted below are one fundamental soltion</p>
+					two unique games depicted below are one fundamental solution</p>
 				<ul>
 					<li th:each="n : ${#numbers.sequence( 1, knowSolutions.length)}"
 						th:text="'N = ' + ${n} + ' -> ' + ${knowSolutions[n-1]}"></li>
@@ -65,11 +66,11 @@
 				<header>
 					<h2>Brute Force Approach</h2>
 				</header>
-				<p>In the absolute true brute force approach we have to create
-					all permutations. Rough 179 trillion boards.</p>
+				<p>In the absolute true brute force approach the eight queens can
+					go on any eight of the 64 squares.</p>
 				<ul>
-					<li>P = (N!)/(N-K)!</li>
-					<li>(N=8) P = (64!)/(64-8)! = 178,462,987,637,760</li>
+					<li>C = K! / (N!(K-N)!), where K = N&sup2; squares</li>
+					<li>(N=8) C = 64! / (8! &times; 56!) = 4,426,165,368</li>
 				</ul>
 				<p>But we can make some basic assumptions based on the rules. In
 					any successful solution we can assume:</p>
@@ -79,19 +80,46 @@
 				</ul>
 				<p>So lets store data as an array int[n]={...}. In this model
 					the index represents the row and the value the column or reversed.
-					The result is the same equivelant either way. Now the number of
-					permutaitons to developed drops dramatically.</p>
+					The result is the same either way. Now the number of boards to
+					check drops dramatically.</p>
 				<ul>
 					<li>P = N!</li>
-					<li>(N=8) P = (8!) = 40,320</li>
+					<li>(N=8) P = 8! = 40,320</li>
 				</ul>
-				<p>40,320 / 178,462,987,637,760 = roughly 16%.  Once we generate the </p>
-				
+				<p>40,320 / 4,426,165,368 = roughly 0.0009%. Once we generate the
+					boards, each one only needs its diagonals checked. N! still grows
+					too fast to go far.</p>
+				<a th:href="@{/brute/6}">See N = 6 by brute force</a>
+			</article>
+			<article>
+				<header>
+					<h2>Backtracking</h2>
+				</header>
+				<p>Place one queen per row, and give up on a board as soon as
+					the next row has no safe square. Whole families of boards are
+					skipped without being built, and no solution is missed.</p>
+				<a th:href="@{/solve/8}">See all of N = 8</a>
+			</article>
+			<article>
+				<header>
+					<h2>Growing Solutions</h2>
+				</header>
+				<p>Can the solutions for N be grown from the solutions for N - 1
+					by adding a queen? Some can. From N = 7 on, others have no smaller
+					solution inside them, so this alone can't find them all.</p>
+				<a th:href="@{/growth}">See the family tree</a>
 			</article>
 			<article>
 				<header>
 					<h2>Latin Square</h2>
 				</header>
+				<p>A Latin square fills an N&times;N board with N symbols so that
+					each appears once in every row and column. Put queens on all the
+					squares holding one symbol and no two share a row or column.</p>
+				<p>If each symbol also appears only once on every diagonal,
+					including those that wrap around the edges, every symbol is a
+					solution. Such squares exist only when N can't be divided by 2 or
+					3, so they give some solutions for some sizes, not all of them.</p>
 			</article>
 		</section>
 	</main>
