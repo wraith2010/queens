@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <title th:text="${appName}"></title>
 
-
 <link th:href="@{/css/common.css}" rel="stylesheet" />
 <link th:href="@{/css/board.css}" rel="stylesheet" />
 
@@ -14,20 +13,45 @@
 <body>
 	<header>
 		<h1 th:text="${appName}"></h1>
+		<nav th:replace="~{fragments/nav.html :: nav}"></nav>
 	</header>
 	<main>
+		<section>
+			<header>
+				<h2>Can solutions be grown from smaller ones?</h2>
+				<p>Take a queen off a solution, along with its row and column,
+					and a board one size smaller is left. If that board is also a
+					solution, it is a parent. A solution with no parent can't be grown
+					by adding one queen to any smaller solution, wherever the queen
+					goes.</p>
+				<table>
+					<tr>
+						<th>N</th>
+						<th>Fundamental solutions</th>
+						<th>With a parent</th>
+						<th>Traced back to N = 4</th>
+					</tr>
+					<tr th:each="tier : ${tiers}">
+						<td th:text="${tier.n}"></td>
+						<td th:text="${tier.fundamental}"></td>
+						<td th:text="${tier.withParent}"></td>
+						<td th:text="${tier.withFullLineage}"></td>
+					</tr>
+				</table>
+				<p>The line from N = 4 dies out at N = 8, and from N = 7 on
+					some solutions have no parent at all. Growing from solutions alone
+					can't guarantee finding them all.</p>
+			</header>
+		</section>
 		<section th:each="set : ${sets}">
 			<header>
-				<h2 th:text="'Count: ' + ${set.size}"></h2>
+				<h2 th:text="'N = ' + ${set.n}"></h2>
 			</header>
-			<article class="board" th:each="game: ${set}">
-				<div class="row"
-					th:each="y : ${#numbers.sequence( 0, game.length-1)}">
-					<div class="square"
-						th:each="x : ${#numbers.sequence( 0, game.length-1)}">
-						<img th:if="${game[y] == x}" th:src="@{/img/queen.png}" />
-					</div>
-				</div>
+			<article th:each="grown: ${set.boards}">
+				<div
+					th:replace="~{fragments/board.html :: board(${grown.queens}) }"></div>
+				<h3
+					th:text="${grown.parents == 0 ? 'No parent' : 'Parents: ' + grown.parents}"></h3>
 			</article>
 		</section>
 	</main>

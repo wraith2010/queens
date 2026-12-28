@@ -7,9 +7,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.junit.Test;
-
-import com.ten31f.queens.values.KNOWNSOLUTIONS;
+import org.junit.jupiter.api.Test;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,7 +40,8 @@ public class ExpanderV2Test {
 
 		log.info(Printer.printObject(expandedFiltered));
 
-		assertEquals(KNOWNSOLUTIONS.FUNDAMENTAL[6], expandedFiltered.size());
+		// using two smaller sizes still misses one of the 6 fundamental solutions
+		assertEquals(5, expandedFiltered.size());
 
 	}
 

@@ -30,7 +30,7 @@ public class SolutionRepo {
 	public SolutionRepo(String databaseName, String username, String password, String databseURL, int port) {
 
 		MongoCredential credential = MongoCredential.createCredential(username, databaseName, password.toCharArray());
-		setMongoClient(new MongoClient(new ServerAddress(databseURL, 27017), Arrays.asList(credential)));
+		setMongoClient(new MongoClient(new ServerAddress(databseURL, port), Arrays.asList(credential)));
 		setDatabaseName(databaseName);
 	}
 
