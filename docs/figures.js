@@ -91,6 +91,24 @@
     }));
   });
 
+  /* A small board from a list of squares, with a line between each pair of queens that attack */
+  document.querySelectorAll("[data-squares]").forEach((target) => {
+    const unit = 34;
+    const queens = target.dataset.squares.split(";").map((square) => square.split(",").map(Number));
+    const size = queens.length * unit;
+    const at = (x) => x * unit + unit / 2;
+    const root = svg(target, size, size, "Queens at (row, column) " + queens.map((q) => "(" + q.join(", ") + ")").join(", "));
+    for (let i = 0; i <= queens.length; i++) {
+      root.append(el("path", { d: "M0 " + i * unit + "H" + size + "M" + i * unit + " 0V" + size, class: "grid" }));
+    }
+    queens.forEach(([row, column], i) => queens.slice(i + 1).forEach(([r, c]) => {
+      if (row === r || column === c || Math.abs(row - r) === Math.abs(column - c)) {
+        root.append(el("path", { d: "M" + at(column) + " " + at(row) + "L" + at(c) + " " + at(r), class: "cross" }));
+      }
+    }));
+    queens.forEach(([row, column]) => root.append(el("circle", { cx: at(column), cy: at(row), r: 9, class: "dot" })));
+  });
+
   /* Theorem 3: the array (2i + 2t) mod n plotted as value against position */
   const runs = document.getElementById("runs");
   if (runs) {
