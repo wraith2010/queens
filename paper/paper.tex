@@ -1,0 +1,665 @@
+% LaTeX version of docs/research.html. Keep the two in step.
+% Build with: latexmk -pdf paper.tex
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs, makecell}
+\usepackage{enumitem}
+\usepackage[labelfont=bf, font=small]{caption}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepackage[colorlinks, allcolors=accent]{hyperref}
+\input{figures}
+
+\hypersetup{
+  pdftitle={Which n-queens solutions contain a smaller one?},
+  pdfauthor={Ben Mitchell},
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem*{definition}{Definition}
+
+\newcommand{\dpos}{\Delta p}
+\newcommand{\dval}{\Delta v}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\oeis}[1]{\href{https://oeis.org/#1}{oeis.org/#1}}
+\setcellgapes{2pt}
+\setlist{itemsep=2pt, parsep=0pt, topsep=4pt}
+\captionsetup[table]{position=top}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+
+\title{Which $n$-queens solutions contain a smaller one?}
+\author{Ben Mitchell}
+\date{Working draft, December 2026. Not peer reviewed.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We write an $n$-queens solution as an array in which the position is the row and the value is the column. Removing one entry and closing the gaps in position and value leaves a board one size smaller. We call the smaller board a parent if it is also a solution, and ask whether every solution can be grown from parents. It can't. We characterize the entries whose removal leaves a parent, and prove that for every $n \ge 7$ divisible by neither 2 nor 3 there is a solution with no parent. We count the solutions with a parent for every $n$ up to 17. Their share falls from one half at $n = 7$ to 18\% at $n = 17$, and the counts suggest it shrinks in proportion to $1/n$. No solution for $n \ge 8$ can be traced back to $n = 4$ through parents alone. If one other queen may also move, as in comparing DNA with mutations, 97\% of solutions for $n = 14$ are linked to a smaller solution, against 8\% of random arrays.
+\end{abstract}
+
+\section{Introduction}
+
+The $n$-queens problem asks for all ways to place $n$ queens on an $n \times n$ board so that no two share a row, column or diagonal. Bell and Stevens \cite{bell} survey its history and results. Counting the solutions is hard in practice: the largest board counted so far is $n = 27$ \cite{preusser}, a count recently reported as confirmed \cite{yao}.
+
+This work began with a hope. Exhaustive search treats every board size as a new problem. If the solutions for $n$ could instead be grown from the solutions for $n - 1$, each size would build on the last, and the search would be limited to boards descended from known solutions. We call this the \emph{ancestral approach}.
+
+The second ingredient is a way of writing the board. We treat every board as an array of length $n$, in which the position is one axis and the value is the other. Growing a board by a row and a column then means inserting one number into a list, and the whole question of parents can be asked, and answered, in terms of the gaps between numbers.
+
+We show that the approach is incomplete, and say how incomplete. The doubt is old: in 1899 Sprague \cite{sprague} wrote that no method was known that derives all solutions for one board from those for the next smaller one. This paper gives:
+\begin{itemize}
+  \item a condition on the array for when a queen can be removed to leave a solution (Section~\ref{sec:parents});
+  \item an explicit solution with no parent, for infinitely many board sizes (Section~\ref{sec:orphans});
+  \item exact counts of solutions with a parent up to $n = 17$, and of their lineages up to $n = 12$ (Sections \ref{sec:counts} and~\ref{sec:lineages});
+  \item a measurement of how close solutions are to smaller ones when queens may also move, as in comparing DNA (Section~\ref{sec:relatives});
+  \item a comparison of even and odd boards, and of what a queen on the center square does to parents (Section~\ref{sec:parity}).
+\end{itemize}
+
+\section{A board is an array}
+
+Everything that follows rests on one way of seeing the board. A solution has exactly one queen in each row, so the board can be written as an array $a$ of length $n$. The \emph{position} in the array is one axis of the board and the \emph{value} stored there is the other: $a[i]$ is the column of the queen in row $i$. Rows and columns are numbered from 0.
+
+\begin{figure}[htbp]
+  \centering
+  \board{7}{1,4,6,3,0,2,5}\qquad\arrayrow{1,4,6,3,0,2,5}
+  \caption{A solution for $n = 7$ as a board and as an array. Position 0 holds 1, so the queen in row 0 is in column 1. The small numbers are positions.}
+  \label{fig:board}
+\end{figure}
+
+In this form the rules become statements about numbers. An array is a solution when
+\begin{itemize}
+  \item every value from 0 to $n - 1$ appears once, so no two queens share a row or column; and
+  \item no two entries are as far apart in value as they are in position: $|a[i] - a[j]| \ne |i - j|$ for all $i \ne j$, so no two share a diagonal.
+\end{itemize}
+
+The symmetries of the board are simple too. Reversing the array and replacing each value $v$ by $n - 1 - v$ are the two mirror images, and swapping the roles of position and value reflects the board in its diagonal. These generate all eight.
+
+The array does more than record a board. It rules most bad boards out before any checking starts. Each position holds one value, so two queens in a row can't be written down at all. If the array is also filled by using each value from 0 to $n - 1$ exactly once, two queens in a column can't be written either. Such an array is a \emph{permutation}. Only the diagonals are left to check.
+
+\begin{figure}[htbp]
+  \centering\small
+  \begin{minipage}[t]{0.31\linewidth}\centering
+    \squares{4}{0/1/0/3}{0/1,0/3,2/0,3/2}\par\medskip\phantom{\arrayrow{0,3,0,2}}\par\medskip
+    \raggedright\textbf{Two in a row.} Position 0 would need two values. No array can say this.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}\centering
+    \squares{4}{0/0/2/0}{0/0,1/3,2/0,3/2}\par\medskip\arrayrow{0,3,0,2}\par\medskip
+    \raggedright\textbf{Two in a column.} The value 0 is used twice. Using each value once rules it out.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}\centering
+    \squares{4}{1/3/2/2}{0/1,1/3,2/2,3/0}\par\medskip\arrayrow{1,3,2,0}\par\medskip
+    \raggedright\textbf{Two on a diagonal.} This can be written, so it has to be checked.
+  \end{minipage}
+  \caption{The three ways queens can clash, for $n = 4$. The array removes the first, using each value once removes the second, and only the third is left to test. Red lines join queens that attack each other.}
+  \label{fig:clashes}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{How many boards can be written in each form}
+  \label{tab:forms}
+  \begin{tabular}{rrrrr}
+    \toprule
+    $n$ & Any $n$ squares & One value per position & Each value used once & Solutions \\
+    \midrule
+    4 & 1,820 & 256 & 24 & 2 \\
+    8 & 4,426,165,368 & 16,777,216 & 40,320 & 92 \\
+    12 & $1.04 \times 10^{17}$ & $8.92 \times 10^{12}$ & 479,001,600 & 14,200 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+At $n = 8$, that leaves about one board in 110,000. The rest are never built, so they never need to be rejected. The number still grows as $n!$, so larger boards also need a search that stops early when a diagonal clashes.
+
+The parents model stays inside this smaller world. Removing an entry from a permutation, or adding one, as defined in the next section, always gives another permutation. No step can put two queens in a row or column, which is why Lemma~\ref{lem:removal} below concerns diagonals only.
+
+Writing a solution as a permutation is standard, and so is this saving. What the array also gives us here is a way to compare boards of different sizes. An $n \times n$ board and the next one down are awkward to line up as grids, but their arrays differ by one entry.
+
+\section{Parents and orphans}
+\label{sec:parents}
+
+To \emph{remove} the entry at position $k$, take $a[k]$ out of the array, close the gap, and lower every value above $a[k]$ by 1. The result is an array of length $n - 1$ that again holds each value once. On the board, this deletes the queen with her row and column. \emph{Adding} an entry is the reverse: choose a position and a value, raise every value at or above it by 1, and insert it.
+
+\begin{definition}
+A solution of size $n - 1$ is a \emph{parent} of a solution of size $n$ if removing one entry from the larger gives the smaller. A solution with no parent is an \emph{orphan}.
+\end{definition}
+
+\begin{figure}[htbp]
+  \small
+  \begin{minipage}[t]{0.47\linewidth}\raggedright
+    Take out the value 3 at position 3.\par\smallskip
+    \arrayrow[3/3/removed]{1,4,6,3,0,2,5}\par\medskip
+    Close the gap, then lower every value above 3 by 1.\par\smallskip
+    \arrayrow[1/3/lowered, 2/5/lowered, 5/4/lowered]{1,3,5,0,2,4}\par\medskip
+    No two values are as far apart as their positions, so this is a solution: a parent.\par\smallskip
+    \arrayrow{1,3,5,0,2,4}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.47\linewidth}\raggedright
+    Take out the value 1 at position 0.\par\smallskip
+    \arrayrow[0/1/removed]{1,3,0,6,4,2,5}\par\medskip
+    Close the gap, then lower every value above 1 by 1.\par\smallskip
+    \arrayrow[0/2/lowered, 2/5/lowered, 3/3/lowered, 4/1/lowered, 5/4/lowered]{2,0,5,3,1,4}\par\medskip
+    Positions 1 and 5 are 4 apart, and so are their values. Those queens share a diagonal, so this is not a solution.\par\smallskip
+    \arrayrow[1/0/clashing, 5/4/clashing]{2,0,5,3,1,4}
+  \end{minipage}
+  \caption{Two removals from solutions for $n = 7$. The left one leaves the solution for $n = 6$. The right one fails, and so does every other removal from that solution, so it is an orphan. Shaded values were lowered.}
+  \label{fig:removals}
+\end{figure}
+
+An orphan can't be reached by adding one entry to any smaller solution, whichever position and value are chosen. Mirrors and rotations carry parents to parents, so being an orphan is a property of the fundamental solution.
+
+The array shows exactly when a removal fails. Take two of the remaining entries, $\dpos$ positions and $\dval$ values apart. Say that the removed entry lies \emph{between them in position} if its position is strictly between theirs, and \emph{between them in value} if its value is.
+
+\begin{lemma}
+\label{lem:removal}
+Removing an entry from a solution fails to leave a solution if and only if there are two other entries such that either
+\begin{itemize}
+  \item $\dpos = \dval + 1$, and the removed entry is between them in position but not in value; or
+  \item $\dval = \dpos + 1$, and the removed entry is between them in value but not in position.
+\end{itemize}
+\end{lemma}
+
+\begin{proof}
+The remaining values are still distinct, so only diagonals matter. Closing the gap lowers $\dpos$ by 1 if the removed entry is between the pair in position and leaves it alone otherwise. Lowering the larger values does the same to $\dval$ if the removed entry is between them in value. In a solution $\dpos \ne \dval$. If both change or neither does, they stay unequal. If exactly one changes, they become equal exactly when it was larger by 1.
+\end{proof}
+
+\begin{figure}[htbp]
+  \centering\small
+  \begin{minipage}[t]{0.23\linewidth}\centering
+    \pairfigure{2}{2}\par\medskip
+    \raggedright\textbf{Between in both.} 2 and 3 become 1 and 2. Safe.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.23\linewidth}\centering
+    \pairfigure{5}{2}\par\medskip
+    \raggedright\textbf{Between in value only.} 2 and 3 become 2 and 2. The pair now attacks.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.23\linewidth}\centering
+    \pairfigure{2}{0}\par\medskip
+    \raggedright\textbf{Between in position only.} 2 and 3 become 1 and 3. Safe.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.23\linewidth}\centering
+    \pairfigure{5}{0}\par\medskip
+    \raggedright\textbf{Between in neither.} 2 and 3 stay 2 and 3. Safe.
+  \end{minipage}
+  \caption{Lemma~\ref{lem:removal} for a pair 2 positions and 3 values apart. Position runs across and value runs down. The cross is the removed entry, and the shaded lines are the position and value that close up.}
+  \label{fig:lemma}
+\end{figure}
+
+\begin{corollary}
+\label{cor:corner}
+A solution with a queen in a corner has a parent.
+\end{corollary}
+
+\begin{proof}
+A corner queen is the first or last entry and holds the smallest or largest value, so it is never between two others in position or in value.
+\end{proof}
+
+This case is old. Sprague \cite{sprague} described it in 1899 and credited Glaisher, who wrote in 1874, and Engelhardt records it on his website \cite{engelhardt-web}. The middle entry removed on the left of Figure~\ref{fig:removals} shows that it is not the only one.
+
+\section{Orphans exist for infinitely many sizes}
+\label{sec:orphans}
+
+\begin{theorem}
+\label{thm:orphans}
+Let $n \ge 7$ be divisible by neither 2 nor 3. Put $t = 2$ if $n \equiv 5 \pmod 6$, and $t = \max(2, (n - 1)/6)$ if $n \equiv 1 \pmod 6$. The array $a[i] = (2i + 2t) \bmod n$ is a solution and an orphan.
+\end{theorem}
+
+\begin{proof}
+That the array is a solution is classical. The numbers $2$, $2 + 1$ and $2 - 1$ are all coprime to $n$, so the values, and the sums and differences of position and value, are each distinct modulo $n$.
+
+Write $n = 2m + 1$. The array splits into three runs, and within each run the value rises by 2 at every step (Figure~\ref{fig:runs}):
+\begin{itemize}
+  \item positions $0$ to $m - t$, with the even values $2t$ to $2m$;
+  \item positions $m - t + 1$ to $2m - t$, with the odd values $1$ to $2m - 1$;
+  \item positions $2m - t + 1$ to $2m$, with the even values $0$ to $2t - 2$.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[x=3.6mm, y=3.6mm, font=\small]
+    \draw[rule, shift={(-0.5,-0.5)}] (0,0) grid[step=1] (19,19);
+    \foreach \k in {0,3,...,18} {
+      \node at (\k,-1.4) {\k};
+      \node[anchor=east] at (-0.8,\k) {\k};}
+    \node at (9,-2.9) {Position};
+    \node[rotate=90] at (-3.2,9) {Value};
+    \foreach \from/\to/\start/\tone in {0/6/6/s1, 7/15/1/s2, 16/18/0/s3} {
+      \draw[\tone, line width=1.1pt] (\from,\start) -- (\to,{\start+2*(\to-\from)});
+      \foreach \p in {\from,...,\to} \fill[\tone] (\p,{\start+2*(\p-\from)}) circle[radius=1mm];}
+    \foreach \p/\v in {16/0, 6/18, 9/5} \draw[ink, line width=0.9pt] (\p,\v) circle[radius=1.8mm];
+    \foreach \name/\v/\tone in {First run/18/s1, Second run/9/s2, Third run/2/s3} {
+      \fill[\tone] (19.6,\v) circle[radius=1.1mm];
+      \node[anchor=west] at (20.1,\v) {\name};}
+  \end{tikzpicture}
+  \caption{The orphan of Theorem~\ref{thm:orphans} for $n = 19$, plotted as value against position, with $t = 3$. The three ringed entries are the ones that neighbors in a run don't block.}
+  \label{fig:runs}
+\end{figure}
+
+Neighbors in a run are 1 position and 2 values apart, and no position lies between them. By Lemma~\ref{lem:removal} they block the removal of the entry that holds the value between theirs. The second run blocks the even values $2$ to $2m - 2$. The first blocks the odd values $2t + 1$ to $2m - 1$, and the third the odd values $1$ to $2t - 3$. That leaves the values $0$, $2m$ and $2t - 1$, which stand at positions $2m - t + 1$, $m - t$ and $m$. Table~\ref{tab:pairs} gives a pair that blocks each of them by Lemma~\ref{lem:removal}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Pairs of entries, as (position, value), that block the last three removals}
+  \label{tab:pairs}
+  \begin{tabular}{lllll}
+    \toprule
+    Value removed & First of the pair & Second of the pair & $\dpos$ & $\dval$ \\
+    \midrule
+    \multicolumn{5}{l}{$n \equiv 5 \pmod 6$, $m = 3q + 2$, $t = 2$} \\
+    $0$ & $(m + q,\ 2q + 3)$ & $(2m,\ 2)$ & $2q + 2$ & $2q + 1$ \\
+    $2m$ & $(m - 3,\ 2m - 2)$ & $(2m - q - 3,\ 2m - 2q - 3)$ & $2q + 2$ & $2q + 1$ \\
+    $3$ & $(q + 1,\ 2q + 6)$ & $(m + 1,\ 5)$ & $2q + 2$ & $2q + 1$ \\
+    \midrule
+    \multicolumn{5}{l}{$n \equiv 1 \pmod 6$, $m = 3q$, $t = \max(2, q)$} \\
+    $0$ & $(2q - t + 1,\ 4q + 2)$ & $(6q - t + 2,\ 2)$ & $4q + 1$ & $4q$ \\
+    $2m$ & $(3q - t - 1,\ 6q - 2)$ & $(7q - t,\ 2q - 2)$ & $4q + 1$ & $4q$ \\
+    $2t - 1$ & $(q - 1,\ 2t + 2q - 2)$ & $(3q - 1,\ 2t - 3)$ & $2q$ & $2q + 1$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+In the last line the removed entry is between the pair in value but not in position. In every other line it is between them in position but not in value. All the pairs lie in the array when $n \ge 7$, so every removal is blocked.
+\end{proof}
+
+A program checks the pairs in this proof for every eligible $n$ up to 3,000, and tries every removal directly for $n$ up to 250.
+
+\begin{corollary}
+\label{cor:incomplete}
+No method that builds the solutions of size $n$ only by adding one entry to solutions of size $n - 1$ is complete for all $n$. It misses solutions for infinitely many $n$, even when it starts from every solution of size $n - 1$.
+\end{corollary}
+
+\section{How many solutions have a parent?}
+\label{sec:counts}
+
+We generated every solution for $n$ up to 17 by backtracking and tried every removal. The totals agree with the published counts \cite{oeis-all, oeis-fundamental}. Orphans occur for every $n$ from 7 to 17, including the sizes that Theorem~\ref{thm:orphans} does not cover.
+
+\begin{table}[htbp]
+  \centering\small\makegapedcells
+  \caption{Solutions with a parent. The first three counts are of fundamental solutions. The share $p_n$ is taken over all solutions.}
+  \label{tab:parents}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $n$ & \makecell[r]{Fundamental\\solutions} & \makecell[r]{With a\\parent} & \makecell[r]{With a queen\\in a corner} & \makecell[r]{Share with a\\parent, $p_n$} & $n \times p_n$ \\
+    \midrule
+    5 & 2 & 2 & 1 & 1.000 & 5.00 \\
+    6 & 1 & 1 & 0 & 1.000 & 6.00 \\
+    7 & 6 & 3 & 2 & 0.500 & 3.50 \\
+    8 & 12 & 3 & 2 & 0.261 & 2.09 \\
+    9 & 46 & 22 & 14 & 0.489 & 4.40 \\
+    10 & 92 & 45 & 32 & 0.497 & 4.97 \\
+    11 & 341 & 77 & 48 & 0.224 & 2.46 \\
+    12 & 1,787 & 435 & 250 & 0.244 & 2.93 \\
+    13 & 9,233 & 2,389 & 1,380 & 0.259 & 3.37 \\
+    14 & 45,752 & 10,385 & 5,946 & 0.227 & 3.18 \\
+    15 & 285,053 & 57,191 & 34,758 & 0.201 & 3.01 \\
+    16 & 1,846,955 & 351,620 & 218,114 & 0.190 & 3.05 \\
+    17 & 11,977,939 & 2,166,224 & 1,364,886 & 0.181 & 3.07 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[shares, xmin=6.7, xmax=17.3, ymax=60, xtick={7,9,...,17}, ytick={0,20,40,60}]
+      \addplot[s1, mark=*] coordinates {(7,50) (8,26.09) (9,48.86) (10,49.72) (11,22.39) (12,24.39) (13,25.92) (14,22.72) (15,20.07) (16,19.04) (17,18.09)}
+        node[right=4pt, text=ink, font=\small] {Has a parent};
+      \addplot[s2, mark=square*] coordinates {(7,40) (8,17.39) (9,31.82) (10,35.36) (11,14.33) (12,14.08) (13,14.98) (14,13.01) (15,12.20) (16,11.81) (17,11.40)}
+        node[right=4pt, text=ink, font=\small] {Queen in a corner};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Share of all solutions that have a parent, and share with a queen in a corner.}
+  \label{fig:shares}
+\end{figure}
+
+From $n = 14$ on, $n p_n$ stays between 3.0 and 3.2. Figure~\ref{fig:heat} suggests why. An entry near the middle of the array, with a middling value, lies between a great many pairs. By Lemma~\ref{lem:removal} a single pair one step off a diagonal is enough to block it. An entry close to a corner, near one end of the array and with an extreme value, lies between few.
+
+\begin{figure}[htbp]
+  \centering
+  \input{generated/heat}
+  \caption{For all 365,596 solutions at $n = 14$, how often the queen on each square can be removed to leave a solution. Position runs down and value runs across.}
+  \label{fig:heat}
+\end{figure}
+
+At $n = 14$ there are 87,576 removable queens in all the solutions together. Of these, 54\% stand in a corner and 88\% stand within three steps of one, counting steps along rows and columns. The number of squares that close to a corner doesn't grow with the board, and each holds a queen in at most about one solution in $n$. If removable queens stay near the corners, the share of solutions that have one should shrink like $1/n$. This is not a proof, and 17 is a small number to extrapolate from.
+
+\begin{conjecture}
+\label{conj:share}
+The share of solutions with a parent tends to 0, and $n p_n$ tends to a positive constant.
+\end{conjecture}
+
+\section{Lineages}
+\label{sec:lineages}
+
+A full ancestral search would start from one small board and keep only what it grows. The fundamental solution for $n = 4$ is the natural start. We also tested the rule the project first used, called \code{ExpanderV1} in the code. It comes straight from the array view: rotate the array cyclically, which need not leave a solution, then insert the new largest value at any position.
+
+\begin{figure}[htbp]
+  \centering
+  \input{generated/tree}
+  \caption{Every fundamental solution from $n = 4$ to 8, joined to its parents. Heavy green outlines can be traced back to $n = 4$. Dashed outlines are orphans. Thin solid outlines have a parent but no line back to $n = 4$.}
+  \label{fig:tree}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small\makegapedcells
+  \caption{Fundamental solutions reached by each method}
+  \label{tab:lineages}
+  \begin{tabular}{rrrrrrr}
+    \toprule
+    $n$ & \makecell[r]{Fundamental\\solutions} & \makecell[r]{With a\\parent} & \makecell[r]{Traced to\\$n = 4$ by\\parents} & \makecell[r]{Longest\\chain of\\parents} & \makecell[r]{Reached by\\the rotation\\rule} & \makecell[r]{Traced to\\$n = 4$ by the\\rotation rule} \\
+    \midrule
+    5 & 2 & 2 & 2 & 1 & 2 & 2 \\
+    6 & 1 & 1 & 1 & 2 & 1 & 1 \\
+    7 & 6 & 3 & 3 & 3 & 4 & 4 \\
+    8 & 12 & 3 & 0 & 1 & 7 & 0 \\
+    9 & 46 & 22 & 0 & 2 & 27 & 0 \\
+    10 & 92 & 45 & 0 & 3 & 65 & 0 \\
+    11 & 341 & 77 & 0 & 4 & 102 & 0 \\
+    12 & 1,787 & 435 & 0 & 5 & 624 & 0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both lines from $n = 4$ end at $n = 7$. Nothing at $n = 8$ descends from them. The rotation rule finds more than plain insertion from $n = 7$ on, because it can repair a board that is not itself a solution, but it is incomplete too. The ``reached'' column applies the rule to every solution of size $n - 1$ in every orientation, which is more generous than the original program.
+
+Other lines do continue. From $n = 8$ to 12 the longest chain grows by one generation at each size, so the longest lineages at $n = 12$ begin with an orphan at $n = 7$. Whether some lineage goes on forever is open here.
+
+\section{Relatives: ancestry with mutations}
+\label{sec:relatives}
+
+Biologists face a similar problem. They compare DNA sequences written out as arrays, and infer likely ancestry from what the sequences have in common, even after letters have been lost, gained or changed. The genes along a chromosome can be compared in the same way: Sankoff and others \cite{sankoff} measured how far apart two gene orders are by the fewest rearrangements that turn one into the other. An exact parent is the strictest kind of relative. This section asks what happens if mutations are allowed.
+
+A \emph{move} takes one entry out of the array and inserts one anywhere, with the shifts described in Section~\ref{sec:parents}. On the board, one queen goes to a new place and the rest keep their order.
+
+\begin{definition}
+A solution of size $n - 1$ is a \emph{relative within $k$ moves} of a solution of size $n$ if removing one entry from the larger and then making at most $k$ moves gives the smaller. A parent is a relative within 0 moves.
+\end{definition}
+
+\begin{figure}[htbp]
+  \centering\small
+  \begin{minipage}[t]{0.31\linewidth}\centering
+    \topboard{7}{1,3,0,6,4,2,5}\par\medskip\arrayrow{1,3,0,6,4,2,5}\par\medskip
+    \raggedright\textbf{An orphan.} Take out the value 0 at position 2.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}\centering
+    \topboard{6}{0,2,5,3,1,4}\par\medskip\arrayrow{0,2,5,3,1,4}\par\medskip
+    \raggedright\textbf{One clash.} Positions 0 and 3 share a diagonal. Move the queen at position 3 to value 0.
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.31\linewidth}\centering
+    \topboard{6}{1,3,5,0,2,4}\par\medskip\arrayrow{1,3,5,0,2,4}\par\medskip
+    \raggedright\textbf{A relative.} The values 0, 1 and 2 rose by 1 to make room. This is the solution for $n = 6$.
+  \end{minipage}
+  \caption{The orphan of Figure~\ref{fig:removals} has no parent, but it has a relative within one move.}
+  \label{fig:relative}
+\end{figure}
+
+Two arrays of sizes $n$ and $n - 1$ are within $k$ moves in this sense exactly when they share a pattern of length $n - 1 - k$. So this is the edit distance given by the longest common pattern of two permutations, which is known \cite{micheli, bouvel}. Here we measure it between $n$-queens solutions.
+
+\subsection*{Orphans have close relatives}
+
+\begin{table}[htbp]
+  \centering\small\makegapedcells
+  \caption{Solutions with a relative one size smaller. The first four counts are of all solutions, and the last is of fundamental solutions.}
+  \label{tab:relatives}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $n$ & Solutions & With a parent & Within one move & Within two moves & \makecell[r]{Traced to $n = 4$,\\one move per step} \\
+    \midrule
+    7 & 40 & 20 (50.0\%) & 40 (100\%) & 40 (100\%) & 6 of 6 \\
+    8 & 92 & 24 (26.1\%) & 92 (100\%) & 92 (100\%) & 12 of 12 \\
+    9 & 352 & 172 (48.9\%) & 352 (100\%) & 352 (100\%) & 46 of 46 \\
+    10 & 724 & 360 (49.7\%) & 720 (99.4\%) & 724 (100\%) & 91 of 92 \\
+    11 & 2,680 & 600 (22.4\%) & 2,652 (99.0\%) & 2,680 (100\%) & 333 of 341 \\
+    12 & 14,200 & 3,464 (24.4\%) & 13,982 (98.5\%) & 14,200 (100\%) & 1,755 of 1,787 \\
+    13 & 73,712 & 19,104 (25.9\%) & 72,166 (97.9\%) & 73,712 (100\%) & -- \\
+    14 & 365,596 & 83,048 (22.7\%) & 354,504 (97.0\%) & 365,596 (100\%) & -- \\
+    15 & 2,279,184 & 457,352 (20.1\%) & 2,145,884 (94.2\%) & -- & -- \\
+    16 & 14,772,512 & 2,812,820 (19.0\%) & 13,668,734 (92.5\%) & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+With one move allowed, most orphans are orphans no longer. With two, every solution from $n = 7$ to 14 has a relative. The family line that died out in Section~\ref{sec:lineages} now continues: starting from the single fundamental solution for $n = 4$ and allowing one move at each step, it reaches every solution for $n = 8$ and 9, and 1,755 of the 1,787 for $n = 12$.
+
+\begin{figure}[htbp]
+  \centering
+  \input{generated/moves-tree}
+  \caption{The family tree of Figure~\ref{fig:tree} with one move allowed. Dashed lines join each orphan to one relative within one move. Many orphans have several, and only one is drawn.}
+  \label{fig:moves-tree}
+\end{figure}
+
+\subsection*{Is the resemblance real?}
+
+Two arrays can be close by chance, so the counts need a baseline. We asked the same question of a million random arrays of each size. We also asked it of every array with exactly one clash, meaning one pair of queens on a shared diagonal.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[shares, xmin=6.8, xmax=14.2, ymax=105, xtick={7,...,14}, ytick={0,25,50,75,100}]
+      \addplot[s1, mark=*] coordinates {(7,100) (8,100) (9,100) (10,99.45) (11,98.96) (12,98.46) (13,97.90) (14,96.97)}
+        node[right=4pt, text=ink, font=\small] {Solutions};
+      \addplot[s2, mark=square*] coordinates {(7,100) (8,100) (9,98.10) (10,99.72) (11,94.02) (12,88.86) (13,87.23) (14,82.73)}
+        node[right=4pt, text=ink, font=\small] {One clash};
+      \addplot[s3, mark=triangle*, mark size=2.6pt] coordinates {(7,63.96) (8,78.50) (9,65.08) (10,57.11) (11,31.58) (12,19.41) (13,13.28) (14,8.21)}
+        node[right=4pt, text=ink, font=\small] {Random arrays};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Share of arrays within one move of a solution one size smaller.}
+  \label{fig:close}
+\end{figure}
+
+On small boards almost anything is close to a solution, and the comparison says little. By $n = 14$ the difference is plain: 97.0\% of solutions are within one move of a smaller solution, against 8.2\% of random arrays. Random arrays with no two queens touching on a diagonal reach 29.3\%.
+
+Three limits matter.
+\begin{itemize}
+  \item \textbf{Resemblance is not descent.} In biology, similarity beyond chance is evidence of a common ancestor because sequences really are copied \cite{pearson}. Solutions are not. Arrays with a single clash are also close to a smaller solution 82.7\% of the time at $n = 14$, so much of the closeness comes from having few clashes, not from being a solution.
+  \item \textbf{No single ancestor stands out.} At $n = 12$ the median fundamental solution has 5 relatives within one move, among the 341 fundamental solutions for $n = 11$.
+  \item \textbf{One move does not stay enough.} The share within one move falls slowly from $n = 10$ on, to 92.5\% at $n = 16$. We don't know whether two moves are always enough.
+\end{itemize}
+
+\section{Even and odd boards}
+\label{sec:parity}
+
+An odd board has a middle row and a middle column, and they meet in a center square. An even board has none of these. This gives odd boards a different kind of symmetry, and it is natural to ask whether that changes which solutions have parents.
+
+Over all solutions, it doesn't show. In Section~\ref{sec:counts} the value of $n p_n$ varies from size to size, but not in step with even and odd, and from $n = 14$ on it is nearly constant. The difference appears only in particular kinds of solution.
+
+\begin{proposition}
+\label{prop:center}
+Let $n > 1$.
+\begin{itemize}
+  \item If $n$ is odd, a solution with a queen on the center square has no queen in a corner.
+  \item If $n$ is odd, a solution that a half turn leaves unchanged has a queen on the center square.
+  \item For any $n$, a solution that a half turn leaves unchanged has no queen in a corner.
+\end{itemize}
+\end{proposition}
+
+\begin{proof}
+The center square lies on both long diagonals, and every corner lies on one of them. That gives the first part. A half turn takes the value $v$ at position $i$ to the value $n - 1 - v$ at position $n - 1 - i$. If $n = 2m + 1$, the middle position $m$ goes to itself, so its value satisfies $v = 2m - v$ and is $m$. That gives the second part. A half turn takes a corner to the opposite corner, on the same long diagonal, so a corner queen would share that diagonal with her own image.
+\end{proof}
+
+The second part is not new. Chatham and others \cite{chatham} credit it to Kraitchik.
+
+\begin{figure}[htbp]
+  \centering\small
+  \begin{minipage}[t]{0.42\linewidth}\centering
+    \topboard[0/0,1/1,2/2,3/3,4/4,5/5,6/6,0/6,1/5,2/4,4/2,5/1,6/0]{7}{1,4,6,3,0,2,5}\par\medskip
+    \raggedright\textbf{Odd.} The center queen holds both long diagonals, so all four corners are ruled out.
+  \end{minipage}\qquad
+  \begin{minipage}[t]{0.42\linewidth}\centering
+    \topboard[0/7,1/6,2/5,3/4,4/3,5/2,6/1,7/0]{8}{1,5,0,6,3,7,2,4}\par\medskip
+    \raggedright\textbf{Even.} No square is on both long diagonals. A queen on a middle square rules out only two corners.
+  \end{minipage}
+  \caption{A queen in the middle of an odd board and of an even board. The left solution also looks the same after a half turn.}
+  \label{fig:center}
+\end{figure}
+
+\subsection*{The center queen works against parents}
+
+By Corollary~\ref{cor:corner} a corner queen guarantees a parent, and a center queen forbids corner queens. So solutions with a center queen should have parents less often, and from $n = 9$ on they do.
+
+\begin{table}[htbp]
+  \centering\small\makegapedcells
+  \caption{Odd sizes: share of solutions with a parent, by what stands on the center square and in the corners. All solutions are counted.}
+  \label{tab:center}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    & & & \multicolumn{3}{c}{Share with a parent} \\
+    \cmidrule(l){4-6}
+    $n$ & Solutions & \makecell[r]{With a\\center queen} & \makecell[r]{Center\\queen} & \makecell[r]{No center\\queen} & \makecell[r]{No corner\\queen} \\
+    \midrule
+    7 & 40 & 8 & 50.0\% & 50.0\% & 16.7\% \\
+    9 & 352 & 40 & 10.0\% & 53.8\% & 25.0\% \\
+    11 & 2,680 & 216 & 7.4\% & 23.7\% & 9.4\% \\
+    13 & 73,712 & 4,456 & 16.0\% & 26.6\% & 12.9\% \\
+    15 & 2,279,184 & 110,176 & 9.1\% & 20.6\% & 9.0\% \\
+    17 & 95,815,104 & 4,067,152 & 7.8\% & 18.5\% & 7.6\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The last column of Table~\ref{tab:center} shows why. Solutions with no corner queen, whatever stands in the center, have a parent about as rarely as those with a center queen once $n$ reaches 15. The center queen seems to matter because of the corners she rules out, and we see no further effect on large boards. She is also uncommon: 4.2\% of solutions have her at $n = 17$. That is why the totals in Section~\ref{sec:counts} hardly move.
+
+\subsection*{Half-turn solutions divide by even and odd}
+
+Solutions unchanged by a half turn have no corner queens, so any parent must come from some other removal. On odd boards there is one more candidate, the center queen herself.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[shares, xmin=13.6, xmax=25.4, ymax=15.5, xtick={14,16,...,24}, ytick={0,5,10,15}]
+      \addplot[s1, mark=*] coordinates {(15,14.19) (17,10.60) (19,7.95) (21,6.40) (23,4.98) (25,3.88)}
+        node[right=4pt, text=ink, font=\small] {Odd $n$};
+      \addplot[s2, mark=square*] coordinates {(14,7.62) (16,3.60) (18,3.18) (20,2.61) (22,1.81) (24,1.54)}
+        node[right=4pt, text=ink, font=\small] {Even $n$};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Share of half-turn solutions that have a parent.}
+  \label{fig:half-turn}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Solutions unchanged by a half turn}
+  \label{tab:half-turn}
+  \begin{tabular}{rrrr}
+    \toprule
+    $n$ & Half-turn solutions & With a parent & Share \\
+    \midrule
+    14 & 420 & 32 & 7.6\% \\
+    15 & 1,240 & 176 & 14.2\% \\
+    16 & 3,000 & 108 & 3.6\% \\
+    17 & 8,152 & 864 & 10.6\% \\
+    18 & 18,104 & 576 & 3.2\% \\
+    19 & 44,184 & 3,512 & 7.9\% \\
+    20 & 144,620 & 3,772 & 2.6\% \\
+    21 & 375,664 & 24,028 & 6.4\% \\
+    22 & 1,250,692 & 22,680 & 1.8\% \\
+    23 & 3,581,240 & 178,372 & 5.0\% \\
+    24 & 11,675,080 & 179,260 & 1.5\% \\
+    25 & 34,132,592 & 1,324,136 & 3.9\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+From $n = 15$ to 25, every odd size has a higher share than the even sizes next to it. The extra parents come from the center queen. Leave her in place and count only the other removals, and the odd sizes sit close to the even ones: 3.2\% at $n = 19$, against 3.2\% at 18 and 2.6\% at 20. Below $n = 14$ there are at most 136 such solutions of any size, and no clear pattern.
+
+So the center queen has two opposite effects. Over all solutions she goes with fewer parents, because she keeps queens out of the corners. Among half-turn solutions, where the corners are empty anyway, she adds parents. These solutions are rare, about 1 in 12,000 at $n = 17$, so this effect doesn't show in the totals either. We have no proof that either pattern continues.
+
+\section{What a complete method needs}
+\label{sec:complete}
+
+The trouble is the demand that every ancestor be a solution. By Lemma~\ref{lem:removal}, removing any entry from an orphan leaves an array with a clash, which adding the entry back repairs by moving two positions or two values one step further apart. A complete ancestral search must keep such damaged arrays as well, or repair them as in Section~\ref{sec:relatives}. The more it keeps, the closer it comes to searching everything.
+
+Backtracking resolves this another way, and the array shows how. Its ancestors are \emph{prefixes}: the first $k$ entries of the full array, with their values left as they are. Dropping the last entry closes no gap and lowers no value, so no pair moves and no clash can appear. Every solution then has a complete line of ancestors, and nothing is missed. What fails is not the idea of ancestry but the choice of smaller solutions as the ancestors.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}{70mm}\raggedright
+    {\small Prefixes of a solution: values stay put\par}\smallskip
+    \arrayrow{1,4,6,3}\par\smallskip
+    \arrayrow{1,4,6,3,0}\par\smallskip
+    \arrayrow{1,4,6,3,0,2}\par\smallskip
+    \arrayrow{1,4,6,3,0,2,5}
+  \end{minipage}
+  \caption{The last steps of backtracking to the solution in Figure~\ref{fig:board}. Compare Figure~\ref{fig:removals}, where the values shift.}
+  \label{fig:prefixes}
+\end{figure}
+
+\section{Related work}
+\label{sec:related}
+
+The closest work we know of is Engelhardt's. His ``evolution trees'' \cite{engelhardt-web}, also the subject of a 2010 magazine article \cite{engelhardt-spektrum}, relate solutions through group actions such as shifts, reflections and dilations, which he had earlier used to speed up exhaustive search \cite{engelhardt-group}. The same web page makes two brief remarks that bear directly on this paper. Removing a corner queen gives a solution of size $n - 1$, which is our Corollary~\ref{cor:corner}. And some pairs of solutions differ in the places of only a few queens, which he calls a mutation, in the language of biology. So the comparison with biology in Section~\ref{sec:relatives} is not new. We found no counts or distances there. We have read the web page but not the magazine article.
+
+The question itself is older still. Sprague \cite{sprague} rejected a claim that all solutions for one board can be derived from those for the next smaller one, and wrote that no such method was known. He counted 48 solutions with a queen in a corner for $n = 11$, as we do in Section~\ref{sec:counts}. More recently, Zine El Abidine \cite{zine} builds solutions from those of smaller boards by adding a row and a column. The author reports that the full solutions of the two sizes below are not enough, and that smaller sets of queens must be kept as well, which agrees with Section~\ref{sec:complete}.
+
+Local search also repairs boards by moving a few queens, but it starts from a board with clashes and keeps the size fixed. Masehian and others \cite{masehian} study the landscape such a search moves through. We have read only the abstract of that paper.
+
+Rivin and Zabih \cite{rivin} count solutions by dynamic programming over sets of occupied lines, which also reuses smaller subproblems, though not smaller solutions. Gent, Jefferson and Nightingale \cite{gent} show that completing a partly filled board is NP-complete. Their problem fixes the board size, while ours changes it. Simkin \cite{simkin} gives the asymptotic number of solutions, and Bowtell and Keevash \cite{bowtell} treat the toroidal case, whose linear solutions are the source of Theorem~\ref{thm:orphans}.
+
+In the language of permutation patterns, removing an entry and lowering the larger values is \emph{deletion} followed by \emph{standardization}, and a parent is a solution contained in another as a pattern one entry shorter. Bevan \cite{bevan} gives the basic definitions. Bagno, Eisenberg, Reches and Sigron \cite{bagno} study the same question for kings in place of queens, where neighboring entries may not hold neighboring values. They call a shorter king permutation obtained by one deletion a \emph{prince}. They show that kings without princes exist only when $n$ is a multiple of 4, and they count them. For queens the picture is very different: orphans occur at every size from 7 to 17 and soon outnumber the rest.
+
+We searched the literature for Lemma~\ref{lem:removal}, Theorem~\ref{thm:orphans}, the counts of solutions with a parent in Section~\ref{sec:counts} and the measurements in Sections \ref{sec:relatives} and~\ref{sec:parity}, and did not find them. That search was limited to what is available online. We could not read Glaisher's 1874 paper, Engelhardt's article \cite{engelhardt-spektrum} or the full survey by Bell and Stevens \cite{bell}, so earlier work may exist. For Section~\ref{sec:parity} it was a single round of searches, lighter than for the rest. The arguments are elementary, and we don't claim that any result here is new.
+
+\section{Open questions}
+
+\begin{enumerate}
+  \item Does every $n \ge 7$ have an orphan? Theorem~\ref{thm:orphans} covers one third of all sizes, and the counts cover $n$ up to 17.
+  \item Is Conjecture~\ref{conj:share} true, and what is the constant?
+  \item Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next?
+  \item Does every solution have a relative within two moves? If not, does any fixed number of moves suffice for every $n$?
+  \item Do half-turn solutions of odd size have parents more often than those of even size for every $n \ge 15$?
+  \item How many damaged boards must an ancestral search keep to be complete?
+\end{enumerate}
+
+\section*{Data and code}
+
+The programs are in the \href{https://github.com/wraith2010/queens/tree/master/research}{research folder}: \code{parents.cpp} for Section~\ref{sec:counts}, \code{corners.cpp} for Figure~\ref{fig:heat}, \code{lineages.py} for Section~\ref{sec:lineages}, \code{relatives.cpp} for Section~\ref{sec:relatives}, \code{center.cpp} for Section~\ref{sec:parity} and \code{orphans.py} for Theorem~\ref{thm:orphans}. The parent counts were also checked against separate Java and JavaScript programs for smaller $n$, and the one-move and center queen counts against JavaScript up to $n = 11$. The numbers of half-turn solutions agree with a published table \cite{oeis-half-turn}. You can \href{https://queens.1031f.com/}{remove queens yourself} on the project's website, \url{https://queens.1031f.com/}.
+
+\section*{Use of AI}
+
+The ancestral approach, the use of arrays to compare boards of different sizes, the idea of comparing them as DNA is compared, the question of even and odd boards, and the original Java programs are the author's. Others had some of these ideas earlier, as Section~\ref{sec:related} describes. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections \ref{sec:parents}, \ref{sec:orphans} and~\ref{sec:parity}, drew the figures, searched the literature and drafted this text.
+
+% Same order and numbers as the web version.
+\begin{thebibliography}{23}
+\bibitem{bell} J. Bell and B. Stevens, A survey of known results and research areas for $n$-queens, \emph{Discrete Mathematics} 309 (2009), 1--31. \doi{10.1016/j.disc.2007.12.043}
+\bibitem{bowtell} C. Bowtell and P. Keevash, The $n$-queens problem, preprint (2021). \arxiv{2109.08083}
+\bibitem{engelhardt-spektrum} M. Engelhardt, Der Stammbaum der L\"osungen des Damenproblems, \emph{Spektrum der Wissenschaft}, August 2010, 68--71.
+\bibitem{engelhardt-web} M. Engelhardt, Evolution trees, \href{https://nqueens.de/sub/EvolutTree.en.html}{nqueens.de}, last changed 2015.
+\bibitem{gent} I. P. Gent, C. Jefferson and P. Nightingale, Complexity of $n$-queens completion, \emph{Journal of Artificial Intelligence Research} 59 (2017), 815--848. \doi{10.1613/jair.5512}
+\bibitem{engelhardt-group} M. R. Engelhardt, A group-based search for solutions of the $n$-queens problem, \emph{Discrete Mathematics} 307 (2007), 2535--2551. \doi{10.1016/j.disc.2007.01.007}
+\bibitem{oeis-all} OEIS Foundation, Sequence A000170, \oeis{A000170}.
+\bibitem{oeis-fundamental} OEIS Foundation, Sequence A002562, \oeis{A002562}.
+\bibitem{preusser} T. B. Preu\ss er and M. R. Engelhardt, Putting queens in carry chains, No.~27, \emph{Journal of Signal Processing Systems} 88 (2017), 185--201. \doi{10.1007/s11265-016-1176-8}
+\bibitem{rivin} I. Rivin and R. Zabih, A dynamic programming solution to the $n$-queens problem, \emph{Information Processing Letters} 41 (1992).
+\bibitem{simkin} M. Simkin, The number of $n$-queens configurations, preprint (2021). \arxiv{2107.13460}
+\bibitem{yao} G. Yao and Y. Li, High-performance N-queens solver on GPU: iterative DFS with zero bank conflicts, preprint (2025). \arxiv{2511.12009}
+\bibitem{bagno} E. Bagno, E. Eisenberg, S. Reches and M. Sigron, On the poset of king-non-attacking permutations, preprint (2019). \arxiv{1905.02387}
+\bibitem{bevan} D. Bevan, Permutation patterns: basic definitions and notation, preprint (2015). \arxiv{1506.06673}
+\bibitem{sankoff} D. Sankoff, G. Leduc, N. Antoine, B. Paquin, B. F. Lang and R. Cedergren, Gene order comparisons for phylogenetic inference: evolution of the mitochondrial genome, \emph{Proceedings of the National Academy of Sciences} 89 (1992), 6575--6579. \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC49544/}{PMC49544}
+\bibitem{micheli} A. Micheli and D. Rossin, Edit distance between unlabeled ordered trees, preprint (2005). \arxiv{math/0506538}
+\bibitem{bouvel} M. Bouvel and D. Rossin, Longest common pattern between two permutations, preprint (2006). \arxiv{math/0611679}
+\bibitem{pearson} W. R. Pearson, An introduction to sequence similarity (``homology'') searching, \emph{Current Protocols in Bioinformatics} (2013). \href{https://pmc.ncbi.nlm.nih.gov/articles/PMC3820096}{PMC3820096}
+\bibitem{sprague} T. B. Sprague, On the eight queens problem, \emph{Proceedings of the Edinburgh Mathematical Society} 17 (1898--99), 43--68. \doi{10.1017/S0013091500029096}
+\bibitem{zine} B. Zine El Abidine, An incremental approach to the $n$-queen problem with polynomial time, \emph{Journal of King Saud University -- Computer and Information Sciences} 35 (2023), no.~3, 1--7. \doi{10.1016/j.jksuci.2023.02.002}
+\bibitem{masehian} E. Masehian, H. Akbaripour and N. Mohabbati-Kalejahi, Landscape analysis and efficient metaheuristics for solving the $n$-queens problem, \emph{Computational Optimization and Applications} 56 (2013), 735--764. \doi{10.1007/s10589-013-9578-z}
+\bibitem{chatham} R. D. Chatham, M. Doyle, R. J. Jeffers, W. A. Kosters, R. D. Skaggs and J. Ward, Centrosymmetric solutions to chessboard separation problems, \href{http://www.npluskqueens.info/uploads/2/1/3/5/21355572/centrosymm2.pdf}{manuscript}.
+\bibitem{oeis-half-turn} OEIS Foundation, Sequence A032522, \oeis{A032522}.
+\end{thebibliography}
+
+\end{document}
