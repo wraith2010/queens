@@ -34,6 +34,19 @@ test("counts solutions one move from a smaller one, as in the paper's table", ()
   }
 });
 
+test("counts links that skip a size, as in the paper's table", () => {
+  // n: solutions linked two sizes down, and those traced to n = 4 or 5
+  const expected = { 6: [1, 1], 7: [6, 6], 8: [8, 8], 9: [39, 39], 10: [50, 40], 11: [168, 141] };
+  for (const start of [4, 5]) {
+    let line = new Set(Q.fundamental(start).map(String));
+    for (let n = start + 2; n <= 11; n += 2) {
+      const linked = Q.fundamental(n).map((b) => [b, Q.twoSizesDown(b)]).filter(([, smaller]) => smaller.length);
+      line = new Set(linked.filter(([, smaller]) => smaller.some((s) => line.has(String(s)))).map(([b]) => String(b)));
+      assert.deepEqual([linked.length, line.size], expected[n]);
+    }
+  }
+});
+
 test("counts center queens and half-turn solutions, as in the paper's tables", () => {
   const expected = { 7: [8, 4, 8, 4], 9: [40, 4, 16, 4], 11: [216, 16, 48, 16] };
   for (const n in expected) {

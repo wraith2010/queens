@@ -1,5 +1,5 @@
 /*
- * Writes the figures that are drawn from data: the two family trees and the map of
+ * Writes the figures that are drawn from data: the family trees and the map of
  * removable queens. Run from anywhere with: node paper/figures.js
  */
 "use strict";
@@ -64,6 +64,36 @@ function tree(moves) {
     ...links, ...nodes, "\\end{tikzpicture}"];
 }
 
+/** The family tree in steps of two sizes, as on the web page. */
+function skippingTree(first, last) {
+  const { nodes, labels } = Queens.skippingTree(first, last);
+  const links = [], boards = [];
+  for (const node of nodes) {
+    const { n, board, x, y, side, plain } = node;
+    for (const parent of node.from) {
+      const top = parent.y + parent.side, middle = round(-(top + y) / 2);
+      links.push(`\\draw[${parent.traced ? "tracedlink" : "childlink"}] (${round(parent.x)},${round(-top)}) .. controls ` +
+        `(${round(parent.x)},${middle}) and (${round(x)},${middle}) .. (${round(x)},${round(-y)});`);
+    }
+    const kind = (node.traced ? "traced" : node.from.length ? "child" : "orphan") + (plain ? "small" : "");
+    boards.push(`\\draw[${kind}] (${round(x - side / 2)},${round(-y)}) rectangle +(${round(side)},${round(-side)});`);
+    if (plain) continue;
+    const inset = side * 0.08, cell = (side - 2 * inset) / n;
+    boards.push("\\fill[ink] " + board.map((column, r) =>
+      `(${round(x - side / 2 + inset + (column + 0.5) * cell)},${round(-(y + inset + (r + 0.5) * cell))}) circle[radius=${round(Math.min(5, cell * 0.42))}]`
+    ).join(" ") + ";");
+  }
+  const names = labels.map(({ x, y, text }) =>
+    `\\node[anchor=base west, inner sep=0pt, font=\\footnotesize] at (${round(x)},${round(-y)}) {${text.replace(/n = (\d+)/, "$n = $1$")}};`);
+  return ["\\begin{tikzpicture}[x=0.33pt, y=0.33pt,",
+    "  tracedlink/.style={draw=accent, line width=0.35pt, opacity=0.75}, childlink/.style={draw=soft, line width=0.25pt, opacity=0.55},",
+    "  traced/.style={draw=accent, line width=0.8pt, rounded corners=0.8pt}, tracedsmall/.style={fill=accent, draw=none},",
+    "  child/.style={draw=soft, line width=0.4pt, rounded corners=0.8pt}, childsmall/.style={draw=soft, line width=0.25pt},",
+    "  orphan/.style={draw=soft, line width=0.4pt, dash pattern=on 1pt off 0.8pt},",
+    "  orphansmall/.style={draw=soft, line width=0.25pt, dash pattern=on 0.6pt off 0.5pt}]",
+    ...links, ...boards, ...names, "\\end{tikzpicture}"];
+}
+
 /** For every solution at n = 14, how often the queen on each square can be removed. */
 function heat() {
   const n = 14;
@@ -97,4 +127,6 @@ function heat() {
 
 save("tree.tex", tree(false));
 save("moves-tree.tex", tree(true));
+save("even-tree.tex", skippingTree(4, 10));
+save("odd-tree.tex", skippingTree(5, 11));
 save("heat.tex", heat());

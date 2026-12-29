@@ -261,3 +261,19 @@ svg .link.moved { stroke-dasharray: 5 4; }
 .panels.roomy .board { max-width: 16rem; }
 .panels .cell { width: 2rem; }
 .under { margin: 0.5rem 0 0; font: 0.95rem/1.45 var(--ui); max-width: 20rem; }
+
+/* The even and odd family trees, wider than the text so that they fit side by side */
+.pair { width: min(94vw, 84rem); margin-inline: calc(50% - min(47vw, 42rem)); }
+.pair figcaption { margin-inline: auto; }
+.trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1.5rem 2rem; }
+.trees > * { min-width: 0; }
+.trees p { margin: 0 0 0.75rem; font: 1rem/1.45 var(--ui); }
+.skipping text { font-size: 28px; }
+.skipping .link { stroke-width: 1.2; opacity: 0.55; }
+.skipping .link.traced { stroke-width: 1.8; opacity: 0.75; }
+.skipping .node { cursor: pointer; }
+.skipping .node.plain rect { stroke-width: 1; }
+.skipping .node.plain.traced rect { fill: var(--accent); }
+.skipping.following .node:not(.on) { opacity: 0.18; }
+.skipping.following .link:not(.on) { opacity: 0.05; }
+.skipping.following .link.on { opacity: 1; stroke-width: 3.5; }

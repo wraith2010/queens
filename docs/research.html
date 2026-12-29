@@ -181,6 +181,21 @@
 <p>Both lines from <var>n</var>&nbsp;=&nbsp;4 end at <var>n</var>&nbsp;=&nbsp;7. Nothing at <var>n</var>&nbsp;=&nbsp;8 descends from them. The rotation rule finds more than plain insertion from <var>n</var>&nbsp;=&nbsp;7 on, because it can repair a board that is not itself a solution, but it is incomplete too. The &ldquo;reached&rdquo; column applies the rule to every solution of size <var>n</var>&nbsp;&minus;&nbsp;1 in every orientation, which is more generous than the original program.</p>
 <p>Other lines do continue. From <var>n</var>&nbsp;=&nbsp;8 to 12 the longest chain grows by one generation at each size, so the longest lineages at <var>n</var>&nbsp;=&nbsp;12 begin with an orphan at <var>n</var>&nbsp;=&nbsp;7. Whether some lineage goes on forever is open here.</p>
 
+<h3>Skipping a size</h3>
+<p>What if a step spans two sizes, so that even boards link only to even boards and odd only to odd? Here a link joins a solution of size <var>n</var> to a solution of size <var>n</var>&nbsp;&minus;&nbsp;2 that is left by removing two queens. The board after the first removal need not be a solution, so this asks less than two parents in a row.</p>
+<figure class="pair">
+  <div class="trees">
+    <div><p><strong>Even sizes</strong>, from <var>n</var>&nbsp;=&nbsp;4 to 10</p><div class="wide"><div id="even-tree"></div></div></div>
+    <div><p><strong>Odd sizes</strong>, from <var>n</var>&nbsp;=&nbsp;5 to 11</p><div class="wide"><div id="odd-tree"></div></div></div>
+  </div>
+  <figcaption><strong>Figure 9.</strong> Every fundamental solution, joined to the solutions two sizes smaller that it contains. Heavy green marks can be traced back to the top row. Dashed outlines have no link to a smaller solution, and for the largest size they are listed below the tree. Thin solid outlines have a link but no line to the top. The solutions for <var>n</var>&nbsp;=&nbsp;11 are drawn as small squares. Point at a board, or tap it, to follow its line.</figcaption>
+</figure>
+<div class="scroll"><table>
+<caption>Fundamental solutions linked in steps of two sizes. Even sizes are traced to <var>n</var>&nbsp;=&nbsp;4 and odd sizes to <var>n</var>&nbsp;=&nbsp;5.</caption>
+<thead><tr><th><var>n</var></th><th>Fundamental solutions</th><th>Linked to <var>n</var>&nbsp;&minus;&nbsp;2</th><th>Traced to the first size</th></tr></thead>
+<tbody><tr><td>6</td><td>1</td><td>1 (100%)</td><td>1 (100%)</td></tr><tr><td>7</td><td>6</td><td>6 (100%)</td><td>6 (100%)</td></tr><tr><td>8</td><td>12</td><td>8 (67%)</td><td>8 (67%)</td></tr><tr><td>9</td><td>46</td><td>39 (85%)</td><td>39 (85%)</td></tr><tr><td>10</td><td>92</td><td>50 (54%)</td><td>40 (43%)</td></tr><tr><td>11</td><td>341</td><td>168 (49%)</td><td>141 (41%)</td></tr><tr><td>12</td><td>1,787</td><td>421 (24%)</td><td>244 (14%)</td></tr></tbody></table></div>
+<p>The line from <var>n</var>&nbsp;=&nbsp;4, which ends at <var>n</var>&nbsp;=&nbsp;7 through parents, now reaches <var>n</var>&nbsp;=&nbsp;12, and the line from <var>n</var>&nbsp;=&nbsp;5 reaches <var>n</var>&nbsp;=&nbsp;11. These are the largest sizes we checked. The lines still miss solutions from <var>n</var>&nbsp;=&nbsp;8 on, and at <var>n</var>&nbsp;=&nbsp;12 they hold 14% of them. The counts don&rsquo;t show that either line goes on forever. We have not yet searched earlier work for links of this kind.</p>
+
 <h2>7. Relatives: ancestry with mutations</h2>
 <p>Biologists face a similar problem. They compare DNA sequences written out as arrays, and infer likely ancestry from what the sequences have in common, even after letters have been lost, gained or changed. The genes along a chromosome can be compared in the same way: Sankoff and others [15] measured how far apart two gene orders are by the fewest rearrangements that turn one into the other. An exact parent is the strictest kind of relative. This section asks what happens if mutations are allowed.</p>
 <p>A <em>move</em> takes one entry out of the array and inserts one anywhere, with the shifts described in Section 3. On the board, one queen goes to a new place and the rest keep their order.</p>
@@ -193,7 +208,7 @@
     <div><div data-board="0,2,5,3,1,4"></div><div data-array="0,2,5,3,1,4"></div><p><strong>One clash.</strong> Positions 0 and 3 share a diagonal. Move the queen at position 3 to value 0.</p></div>
     <div><div data-board="1,3,5,0,2,4"></div><div data-array="1,3,5,0,2,4"></div><p><strong>A relative.</strong> The values 0, 1 and 2 rose by 1 to make room. This is the solution for <var>n</var>&nbsp;=&nbsp;6.</p></div>
   </div>
-  <figcaption><strong>Figure 9.</strong> The orphan of Figure 3 has no parent, but it has a relative within one move.</figcaption>
+  <figcaption><strong>Figure 10.</strong> The orphan of Figure 3 has no parent, but it has a relative within one move.</figcaption>
 </figure>
 <p>Two arrays of sizes <var>n</var> and <var>n</var>&nbsp;&minus;&nbsp;1 are within <var>k</var> moves in this sense exactly when they share a pattern of length <var>n</var>&nbsp;&minus;&nbsp;1&nbsp;&minus;&nbsp;<var>k</var>. So this is the edit distance given by the longest common pattern of two permutations, which is known [16, 17]. Here we measure it between <var>n</var>-queens solutions.</p>
 
@@ -217,14 +232,14 @@
 <p>With one move allowed, most orphans are orphans no longer. With two, every solution from <var>n</var>&nbsp;=&nbsp;7 to 14 has a relative. The family line that died out in Section 6 now continues: starting from the single fundamental solution for <var>n</var>&nbsp;=&nbsp;4 and allowing one move at each step, it reaches every solution for <var>n</var>&nbsp;=&nbsp;8 and 9, and 1,755 of the 1,787 for <var>n</var>&nbsp;=&nbsp;12.</p>
 <figure>
   <div class="wide"><div id="moves-tree"></div></div>
-  <figcaption><strong>Figure 10.</strong> The family tree of Figure 8 with one move allowed. Dashed lines join each orphan to one relative within one move. Many orphans have several, and only one is drawn.</figcaption>
+  <figcaption><strong>Figure 11.</strong> The family tree of Figure 8 with one move allowed. Dashed lines join each orphan to one relative within one move. Many orphans have several, and only one is drawn.</figcaption>
 </figure>
 
 <h3>Is the resemblance real?</h3>
 <p>Two arrays can be close by chance, so the counts need a baseline. We asked the same question of a million random arrays of each size. We also asked it of every array with exactly one clash, meaning one pair of queens on a shared diagonal.</p>
 <figure>
   <div class="wide"><div id="close"></div></div>
-  <figcaption><strong>Figure 11.</strong> Share of arrays within one move of a solution one size smaller. <span id="close-note" aria-live="polite">Point at a board size to read its values.</span></figcaption>
+  <figcaption><strong>Figure 12.</strong> Share of arrays within one move of a solution one size smaller. <span id="close-note" aria-live="polite">Point at a board size to read its values.</span></figcaption>
 </figure>
 <p>On small boards almost anything is close to a solution, and the comparison says little. By <var>n</var>&nbsp;=&nbsp;14 the difference is plain: 97.0% of solutions are within one move of a smaller solution, against 8.2% of random arrays. Random arrays with no two queens touching on a diagonal reach 29.3%.</p>
 <p>Three limits matter.</p>
@@ -252,7 +267,7 @@
     <div><div data-board="1,4,6,3,0,2,5" data-diagonals></div><p class="under"><strong>Odd.</strong> The center queen holds both long diagonals, so all four corners are ruled out.</p></div>
     <div><div data-board="1,5,0,6,3,7,2,4" data-diagonals></div><p class="under"><strong>Even.</strong> No square is on both long diagonals. A queen on a middle square rules out only two corners.</p></div>
   </div>
-  <figcaption><strong>Figure 12.</strong> A queen in the middle of an odd board and of an even board. The left solution also looks the same after a half turn.</figcaption>
+  <figcaption><strong>Figure 13.</strong> A queen in the middle of an odd board and of an even board. The left solution also looks the same after a half turn.</figcaption>
 </figure>
 
 <h3>The center queen works against parents</h3>
@@ -275,7 +290,7 @@
 <p>Solutions unchanged by a half turn have no corner queens, so any parent must come from some other removal. On odd boards there is one more candidate, the center queen herself. The reverse step appears in Ahrens [25, p. 216], who inserts a middle row and column with a queen where they cross to turn a solution for <var>n</var>&nbsp;=&nbsp;4 into one for <var>n</var>&nbsp;=&nbsp;5.</p>
 <figure>
   <div class="wide"><div id="half-turn"></div></div>
-  <figcaption><strong>Figure 13.</strong> Share of half-turn solutions that have a parent. <span id="half-turn-note" aria-live="polite">Point at a board size to read its value.</span></figcaption>
+  <figcaption><strong>Figure 14.</strong> Share of half-turn solutions that have a parent. <span id="half-turn-note" aria-live="polite">Point at a board size to read its value.</span></figcaption>
 </figure>
 <div class="scroll"><table>
 <caption>Solutions unchanged by a half turn</caption>
@@ -304,7 +319,7 @@
 <figure>
   <p style="font:1rem var(--ui);margin:0 0 .35rem">Prefixes of a solution: values stay put</p>
   <div data-array="1,4,6,3"></div><br><div data-array="1,4,6,3,0"></div><br><div data-array="1,4,6,3,0,2"></div><br><div data-array="1,4,6,3,0,2,5"></div>
-  <figcaption><strong>Figure 14.</strong> The last steps of backtracking to the solution in Figure 1. Compare Figure 3, where the values shift.</figcaption>
+  <figcaption><strong>Figure 15.</strong> The last steps of backtracking to the solution in Figure 1. Compare Figure 3, where the values shift.</figcaption>
 </figure>
 
 <h2>10. Related work</h2>
@@ -319,14 +334,14 @@
 <ol>
   <li>Does every <var>n</var>&nbsp;&ge;&nbsp;7 have an orphan? Theorem 3 covers one third of all sizes, and the counts cover <var>n</var> up to 17.</li>
   <li>Is Conjecture 5 true, and what is the constant?</li>
-  <li>Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next?</li>
+  <li>Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next? Does either line in Figure 9, which skips a size at each step, go on forever?</li>
   <li>Does every solution have a relative within two moves? If not, does any fixed number of moves suffice for every <var>n</var>?</li>
   <li>Do half-turn solutions of odd size have parents more often than those of even size for every <var>n</var>&nbsp;&ge;&nbsp;15?</li>
   <li>How many damaged boards must an ancestral search keep to be complete?</li>
 </ol>
 
 <h2>Data and code</h2>
-<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 7, <code>lineages.py</code> for Section 6, <code>relatives.cpp</code> for Section 7, <code>center.cpp</code> for Section 8 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>, and the one-move and center queen counts against JavaScript up to <var>n</var>&nbsp;=&nbsp;11. The numbers of half-turn solutions agree with a published table [23]. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
+<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 7, <code>lineages.py</code> and <code>two_sizes.py</code> for Section 6, <code>relatives.cpp</code> for Section 7, <code>center.cpp</code> for Section 8 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>, and the one-move and center queen counts against JavaScript up to <var>n</var>&nbsp;=&nbsp;11. The numbers of half-turn solutions agree with a published table [23]. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
 
 <h2>Use of AI</h2>
 <p>The ancestral approach, the use of arrays to compare boards of different sizes, the idea of comparing them as DNA is compared, the question of even and odd boards, and the original Java programs are the author&rsquo;s. Others had some of these ideas earlier, as Section 10 describes. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 3, 4 and 8, drew the figures, searched the literature and drafted this text.</p>
