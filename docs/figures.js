@@ -329,6 +329,64 @@
       above = new Map(nodes.map((node) => [node.board.join(), node]));
     }
   }
+  /**
+   * The family tree in steps of two sizes. Pointing at a board, or tapping it, shows only its line.
+   */
+  function drawSkippingTree(target, first, last) {
+    const { width, height, nodes, labels } = Queens.skippingTree(first, last), links = [];
+    const largest = nodes.filter((node) => node.n === last);
+    const root = svg(target, width, height, "Family tree of the fundamental solutions for n = " + first + " to " + last +
+      " in steps of two sizes. " + largest.filter((node) => node.traced).length + " of the " + largest.length +
+      " solutions for n = " + last + " trace back to n = " + first + ".");
+    root.classList.add("skipping");
+    labels.forEach(({ x, y, text }) => root.append(el("text", { x, y }, text)));
+    nodes.forEach((node) => node.from.forEach((parent) => {
+      const top = parent.y + parent.side, middle = (top + node.y) / 2;
+      const path = el("path", { d: "M" + parent.x + " " + top + "C" + parent.x + " " + middle + " " + node.x + " " + middle + " " + node.x + " " + node.y,
+        class: "link " + (parent.traced ? "traced" : "child") });
+      links.push({ path, parent, node });
+      root.append(path);
+    }));
+    const owner = new Map();
+    nodes.forEach((node) => {
+      const { n, board, x, side } = node, kind = node.traced ? "traced" : node.from.length ? "child" : "orphan";
+      node.group = el("g", { class: "node " + kind + (node.plain ? " plain" : "") });
+      node.group.append(el("title", {}, "[" + board.join(", ") + "] " + (n === first ? "" :
+        { traced: "traced back to n = " + first, child: "linked, but no line back to n = " + first, orphan: "no link to n = " + (n - 2) }[kind])));
+      node.group.append(el("rect", { x: x - side / 2, y: node.y, width: side, height: side, rx: node.plain ? 1.5 : 4 }));
+      const inset = side * 0.08, cell = (side - 2 * inset) / n;
+      if (!node.plain) board.forEach((column, position) => node.group.append(el("circle", {
+        cx: x - side / 2 + inset + (column + 0.5) * cell, cy: node.y + inset + (position + 0.5) * cell, r: Math.min(5, cell * 0.42),
+      })));
+      owner.set(node.group, node);
+      root.append(node.group);
+    });
+    const reach = (node, next, found = new Set()) => {
+      found.add(node);
+      node[next].forEach((other) => reach(other, next, found));
+      return found;
+    };
+    let kept = null;
+    const show = (node) => {
+      root.classList.toggle("following", Boolean(node));
+      if (!node) return;
+      const up = reach(node, "from"), down = reach(node, "to");
+      nodes.forEach((other) => other.group.classList.toggle("on", up.has(other) || down.has(other)));
+      links.forEach((link) => link.path.classList.toggle("on",
+        (up.has(link.parent) && up.has(link.node)) || (down.has(link.parent) && down.has(link.node))));
+    };
+    const under = (event) => owner.get(event.target.closest(".node")) || null;
+    root.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") show(under(event) || kept); });
+    root.addEventListener("pointerleave", () => show(kept));
+    root.addEventListener("click", (event) => {
+      const node = under(event);
+      kept = node === kept ? null : node;
+      show(kept);
+    });
+  }
+  if (document.getElementById("even-tree")) drawSkippingTree(document.getElementById("even-tree"), 4, 10);
+  if (document.getElementById("odd-tree")) drawSkippingTree(document.getElementById("odd-tree"), 5, 11);
+
   if (document.getElementById("tree")) drawTree(document.getElementById("tree"), false);
   if (document.getElementById("moves-tree")) drawTree(document.getElementById("moves-tree"), true);
 })();
