@@ -33,7 +33,7 @@
 <p>The <var>n</var>-queens problem asks for all ways to place <var>n</var> queens on an <var>n</var>&nbsp;&times;&nbsp;<var>n</var> board so that no two share a row, column or diagonal. Bell and Stevens [1] survey its history and results. Counting the solutions is hard in practice: the largest board counted so far is <var>n</var>&nbsp;=&nbsp;27 [9], a count recently reported as confirmed [12].</p>
 <p>This work began with a hope. Exhaustive search treats every board size as a new problem. If the solutions for <var>n</var> could instead be grown from the solutions for <var>n</var>&nbsp;&minus;&nbsp;1, each size would build on the last, and the search would be limited to boards descended from known solutions. We call this the <em>ancestral approach</em>.</p>
 <p>The second ingredient is a way of writing the board. We treat every board as an array of length <var>n</var>, in which the position is one axis and the value is the other. Growing a board by a row and a column then means inserting one number into a list, and the whole question of parents can be asked, and answered, in terms of the gaps between numbers.</p>
-<p>We show that the approach is incomplete, and say how incomplete. The contributions are:</p>
+<p>We show that the approach is incomplete, and say how incomplete. The doubt is old: in 1899 Sprague [19] wrote that no method was known that derives all solutions for one board from those for the next smaller one. This paper gives:</p>
 <ul>
   <li>a condition on the array for when a queen can be removed to leave a solution (Section 3);</li>
   <li>an explicit solution with no parent, for infinitely many board sizes (Section 4);</li>
@@ -195,7 +195,7 @@
   </div>
   <figcaption><strong>Figure 9.</strong> The orphan of Figure 3 has no parent, but it has a relative within one move.</figcaption>
 </figure>
-<p>Two arrays of sizes <var>n</var> and <var>n</var>&nbsp;&minus;&nbsp;1 are within <var>k</var> moves in this sense exactly when they share a pattern of length <var>n</var>&nbsp;&minus;&nbsp;1&nbsp;&minus;&nbsp;<var>k</var>. So this is the edit distance given by the longest common pattern of two permutations, which is known [16, 17]. What we add is to measure it between <var>n</var>-queens solutions.</p>
+<p>Two arrays of sizes <var>n</var> and <var>n</var>&nbsp;&minus;&nbsp;1 are within <var>k</var> moves in this sense exactly when they share a pattern of length <var>n</var>&nbsp;&minus;&nbsp;1&nbsp;&minus;&nbsp;<var>k</var>. So this is the edit distance given by the longest common pattern of two permutations, which is known [16, 17]. Here we measure it between <var>n</var>-queens solutions.</p>
 
 <h3>Orphans have close relatives</h3>
 <div class="scroll"><table>
@@ -313,7 +313,7 @@
 <p>Local search also repairs boards by moving a few queens, but it starts from a board with clashes and keeps the size fixed. Masehian and others [21] study the landscape such a search moves through. We have read only the abstract of that paper.</p>
 <p>Rivin and Zabih [10] count solutions by dynamic programming over sets of occupied lines, which also reuses smaller subproblems, though not smaller solutions. Gent, Jefferson and Nightingale [5] show that completing a partly filled board is NP-complete. Their problem fixes the board size, while ours changes it. Simkin [11] gives the asymptotic number of solutions, and Bowtell and Keevash [2] treat the toroidal case, whose linear solutions are the source of Theorem 3.</p>
 <p>In the language of permutation patterns, removing an entry and lowering the larger values is <em>deletion</em> followed by <em>standardization</em>, and a parent is a solution contained in another as a pattern one entry shorter. Bevan [14] gives the basic definitions. Bagno, Eisenberg, Reches and Sigron [13] study the same question for kings in place of queens, where neighboring entries may not hold neighboring values. They call a shorter king permutation obtained by one deletion a <em>prince</em>. They show that kings without princes exist only when <var>n</var> is a multiple of 4, and they count them. For queens the picture is very different: orphans occur at every size from 7 to 17 and soon outnumber the rest.</p>
-<p>We searched the literature for Lemma 1, Theorem 3, the counts of solutions with a parent in Section 5 and the measurements in Sections 7 and 8, and did not find them. That search was limited to what is available online. We could not read Glaisher&rsquo;s 1874 paper, Engelhardt&rsquo;s article [3] or the full survey by Bell and Stevens [1], so earlier work may exist. The arguments are elementary, and we make no stronger claim of priority.</p>
+<p>We searched the literature for Lemma 1, Theorem 3, the counts of solutions with a parent in Section 5 and the measurements in Sections 7 and 8, and did not find them. That search was limited to what is available online. We could not read Glaisher&rsquo;s 1874 paper, Engelhardt&rsquo;s article [3] or the full survey by Bell and Stevens [1], so earlier work may exist. For Section 8 it was a single round of searches, lighter than for the rest. The arguments are elementary, and we don&rsquo;t claim that any result here is new.</p>
 
 <h2>11. Open questions</h2>
 <ol>
@@ -329,7 +329,7 @@
 <p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 7, <code>lineages.py</code> for Section 6, <code>relatives.cpp</code> for Section 7, <code>center.cpp</code> for Section 8 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>, and the one-move and center queen counts against JavaScript up to <var>n</var>&nbsp;=&nbsp;11. The numbers of half-turn solutions agree with a published table [23]. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
 
 <h2>Use of AI</h2>
-<p>The ancestral approach, the use of arrays to compare boards of different sizes, the idea of comparing them as DNA is compared, the question of even and odd boards, and the original Java programs are the author&rsquo;s. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 3, 4 and 8, drew the figures, searched the literature and drafted this text.</p>
+<p>The ancestral approach, the use of arrays to compare boards of different sizes, the idea of comparing them as DNA is compared, the question of even and odd boards, and the original Java programs are the author&rsquo;s. Others had some of these ideas earlier, as Section 10 describes. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 3, 4 and 8, drew the figures, searched the literature and drafted this text.</p>
 
 <h2>References</h2>
 <ol class="references">
