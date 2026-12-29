@@ -34,6 +34,19 @@ test("counts solutions one move from a smaller one, as in the paper's table", ()
   }
 });
 
+test("counts center queens and half-turn solutions, as in the paper's tables", () => {
+  const expected = { 7: [8, 4, 8, 4], 9: [40, 4, 16, 4], 11: [216, 16, 48, 16] };
+  for (const n in expected) {
+    const last = n - 1;
+    const hasParent = (b) => Q.parentRows(b).length > 0;
+    const center = Q.solve(Number(n)).filter((b) => b[last / 2] === last / 2);
+    const half = Q.solve(Number(n)).filter((b) => b.every((v, i) => b[last - i] === last - v));
+    assert.ok(half.every((b) => center.some((c) => c.join() === b.join())));
+    assert.deepEqual([center.length, center.filter(hasParent).length, half.length, half.filter(hasParent).length],
+      expected[n]);
+  }
+});
+
 test("completes a partial board, or says it can't", () => {
   const done = Q.complete([-1, 3, -1, -1, -1, -1, -1, -1]);
   assert.ok(Q.isSolution(done));

@@ -260,3 +260,4 @@ svg .link.moved { stroke-dasharray: 5 4; }
 .panels.roomy { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
 .panels.roomy .board { max-width: 16rem; }
 .panels .cell { width: 2rem; }
+.under { margin: 0.5rem 0 0; font: 0.95rem/1.45 var(--ui); max-width: 20rem; }

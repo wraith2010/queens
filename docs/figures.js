@@ -150,37 +150,41 @@
   }
 
   /**
-   * A line chart of shares from n = 7 on. chart: {label, top, step, right, lines: [{name, tone, shares}]}.
+   * A line chart of shares. chart: {label, first, top, step, right, lines: [{name, tone, shares}]}, where
+   * first is the smallest board size (7 if left out) and a share of null means no point at that size.
    * The caption's note shows the values for the board size pointed at.
    */
   function drawShares(target, note, chart) {
+    const first = chart.first || 7;
     const sizes = chart.lines[0].shares.length;
     const width = 700, height = 330, left = 48, top = 16, bottom = 48, right = chart.right;
     const root = svg(target, width, height, chart.label);
-    const x = (n) => left + (n - 7) * (width - left - right) / (sizes - 1);
+    const x = (n) => left + (n - first) * (width - left - right) / (sizes - 1);
     const y = (share) => top + (chart.top - share) * (height - top - bottom) / chart.top;
     for (let share = 0; share <= chart.top + 0.0001; share += chart.step) {
       root.append(el("path", { d: "M" + left + " " + y(share) + "H" + (width - right), class: "grid" }));
       root.append(el("text", { x: left - 8, y: y(share) + 4, "text-anchor": "end" }, Math.round(share * 100) + "%"));
     }
-    for (let n = 7; n < 7 + sizes; n += sizes > 9 ? 2 : 1) {
+    for (let n = first; n < first + sizes; n += sizes > 9 ? 2 : 1) {
       root.append(el("text", { x: x(n), y: height - bottom + 20, "text-anchor": "middle" }, n));
     }
     root.append(el("text", { x: (left + width - right) / 2, y: height - 6, "text-anchor": "middle" }, "Board size n"));
     [...chart.lines].reverse().forEach((line) => {
-      root.append(el("path", { d: "M" + line.shares.map((s, i) => x(i + 7) + " " + y(s)).join("L"), class: "run " + line.tone }));
-      line.shares.forEach((s, i) => root.append(el("circle", { cx: x(i + 7), cy: y(s), r: 4, class: "point " + line.tone })));
-      root.append(el("text", { x: width - right + 12, y: y(line.shares[sizes - 1]) + 4 }, line.name));
+      const points = line.shares.map((s, i) => [x(i + first), s]).filter((point) => point[1] !== null)
+        .map((point) => [point[0], y(point[1])]);
+      root.append(el("path", { d: "M" + points.map((point) => point.join(" ")).join("L"), class: "run " + line.tone }));
+      points.forEach((point) => root.append(el("circle", { cx: point[0], cy: point[1], r: 4, class: "point " + line.tone })));
+      root.append(el("text", { x: width - right + 12, y: points.at(-1)[1] + 4 }, line.name));
     });
     const guide = el("path", { d: "M0 0", class: "guide" });
     root.append(guide);
     const rest = note.textContent;
     for (let i = 0; i < sizes; i++) {
-      const half = (x(8) - x(7)) / 2;
-      const hit = el("rect", { x: x(i + 7) - half, y: top, width: 2 * half, height: height - top - bottom, class: "hit", tabindex: 0,
-        "aria-label": "n = " + (i + 7) + ": " + chart.lines.map((l) => l.name + " " + (100 * l.shares[i]).toFixed(1) + "%").join(", ") });
+      const half = (x(first + 1) - x(first)) / 2;
+      const hit = el("rect", { x: x(i + first) - half, y: top, width: 2 * half, height: height - top - bottom, class: "hit", tabindex: 0,
+        "aria-label": "n = " + (i + first) + ": " + chart.lines.filter((l) => l.shares[i] !== null).map((l) => l.name + " " + (100 * l.shares[i]).toFixed(1) + "%").join(", ") });
       const enter = () => {
-        guide.setAttribute("d", "M" + x(i + 7) + " " + top + "V" + (height - bottom));
+        guide.setAttribute("d", "M" + x(i + first) + " " + top + "V" + (height - bottom));
         note.textContent = hit.getAttribute("aria-label");
       };
       const leave = () => { guide.setAttribute("d", "M0 0"); note.textContent = rest; };
@@ -222,6 +226,19 @@
           shares: [1, 1, 3312 / 3376, 14364 / 14404, 63608 / 67656, 307536 / 346088, 1666136 / 1910080, 9358644 / 11312468] },
         { name: "Random arrays", tone: "s3", shares: [0.6396, 0.7850, 0.6508, 0.5711, 0.3158, 0.1941, 0.1328, 0.0821] },
       ],
+    });
+  }
+
+  /* Shares of half-turn solutions with a parent, for even and odd sizes from n = 14 */
+  const halfTurn = document.getElementById("half-turn");
+  if (halfTurn) {
+    const total = [420, 1240, 3000, 8152, 18104, 44184, 144620, 375664, 1250692, 3581240, 11675080, 34132592];
+    const parent = [32, 176, 108, 864, 576, 3512, 3772, 24028, 22680, 178372, 179260, 1324136];
+    const share = (odd) => total.map((count, i) => (i % 2 === odd ? parent[i] / count : null));
+    drawShares(halfTurn, document.getElementById("half-turn-note"), {
+      label: "Line chart. From n = 15 to 25, half-turn solutions of odd size have a parent more often than those of even size.",
+      first: 14, top: 0.15, step: 0.05, right: 90,
+      lines: [{ name: "Odd n", tone: "s1", shares: share(1) }, { name: "Even n", tone: "s2", shares: share(0) }],
     });
   }
 
