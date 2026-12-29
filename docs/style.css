@@ -256,3 +256,7 @@ svg .node.orphan rect { stroke-dasharray: 4 4; }
 .wide svg { min-width: 40rem; }
 
 .strip-label { margin: 1rem 0 0.35rem; font: 0.95rem/1.45 var(--ui); color: var(--soft); max-width: 28rem; }
+svg .link.moved { stroke-dasharray: 5 4; }
+.panels.roomy { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.panels.roomy .board { max-width: 16rem; }
+.panels .cell { width: 2rem; }

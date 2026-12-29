@@ -45,6 +45,7 @@ The `research` folder has the programs behind the paper:
 | `parents.cpp` | Counts the solutions that have a parent |
 | `corners.cpp` | Counts which squares hold removable queens |
 | `lineages.py` | Follows solutions from one size to the next |
+| `relatives.cpp` | Measures how close solutions are to smaller ones when queens may move |
 | `orphans.py` | Checks the proof that some solutions have no parent |
 | `queens.test.js` | Tests the code the site uses |
 

@@ -85,6 +85,30 @@
     return board.map((_, row) => row).filter((row) => isSolution(removeQueen(board, row)));
   }
 
+  /**
+   * For each board, which of the smaller boards can be reached by taking one queen
+   * out and moving at most one other. Mirrors and rotations of the smaller boards count.
+   * Returns a list of indexes into smaller for each board.
+   */
+  function relatives(boards, smaller) {
+    const owners = new Map();
+    smaller.forEach((board, index) => symmetries(board).forEach((turned) => turned.forEach((_, row) => {
+      const key = removeQueen(turned, row).join();
+      if (!owners.has(key)) owners.set(key, new Set());
+      owners.get(key).add(index);
+    })));
+    return boards.map((board) => {
+      const found = new Set();
+      board.forEach((_, first) => {
+        const rest = removeQueen(board, first);
+        for (let second = first; second < rest.length; second++) {
+          (owners.get(removeQueen(rest, second).join()) || []).forEach((index) => found.add(index));
+        }
+      });
+      return [...found].sort((a, b) => a - b);
+    });
+  }
+
   /** A solution that keeps the queens already placed, or null if there is none. */
   function complete(board) {
     const n = board.length;
@@ -131,6 +155,6 @@
 
   return {
     solve, symmetries, canonical, fundamental, conflicts, isSolution,
-    removeQueen, parentRows, complete, searchSteps,
+    removeQueen, parentRows, relatives, complete, searchSteps,
   };
 });

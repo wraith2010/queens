@@ -149,41 +149,36 @@
     });
   }
 
-  /* Shares of solutions with a parent, and with a queen in a corner */
-  const shares = document.getElementById("shares");
-  if (shares) {
-    const all = [40, 92, 352, 724, 2680, 14200, 73712, 365596, 2279184, 14772512, 95815104];
-    const lines = [
-      { name: "Has a parent", tone: "s1", counts: [20, 24, 172, 360, 600, 3464, 19104, 83048, 457352, 2812820, 17328832] },
-      { name: "Queen in a corner", tone: "s2", counts: [16, 16, 112, 256, 384, 2000, 11040, 47568, 278064, 1744912, 10919088] },
-    ];
-    const width = 700, height = 330, left = 48, right = 140, top = 16, bottom = 48;
-    const root = svg(shares, width, height,
-      "Line chart. The share of solutions with a parent falls from 50 percent at n = 7 to 18 percent at n = 17.");
-    const x = (n) => left + (n - 7) * (width - left - right) / 10;
-    const y = (share) => top + (0.6 - share) * (height - top - bottom) / 0.6;
-    for (let share = 0; share <= 0.6001; share += 0.2) {
+  /**
+   * A line chart of shares from n = 7 on. chart: {label, top, step, right, lines: [{name, tone, shares}]}.
+   * The caption's note shows the values for the board size pointed at.
+   */
+  function drawShares(target, note, chart) {
+    const sizes = chart.lines[0].shares.length;
+    const width = 700, height = 330, left = 48, top = 16, bottom = 48, right = chart.right;
+    const root = svg(target, width, height, chart.label);
+    const x = (n) => left + (n - 7) * (width - left - right) / (sizes - 1);
+    const y = (share) => top + (chart.top - share) * (height - top - bottom) / chart.top;
+    for (let share = 0; share <= chart.top + 0.0001; share += chart.step) {
       root.append(el("path", { d: "M" + left + " " + y(share) + "H" + (width - right), class: "grid" }));
       root.append(el("text", { x: left - 8, y: y(share) + 4, "text-anchor": "end" }, Math.round(share * 100) + "%"));
     }
-    for (let n = 7; n <= 17; n += 2) {
+    for (let n = 7; n < 7 + sizes; n += sizes > 9 ? 2 : 1) {
       root.append(el("text", { x: x(n), y: height - bottom + 20, "text-anchor": "middle" }, n));
     }
     root.append(el("text", { x: (left + width - right) / 2, y: height - 6, "text-anchor": "middle" }, "Board size n"));
-    lines.forEach((line) => {
-      const share = line.counts.map((c, i) => c / all[i]);
-      root.append(el("path", { d: "M" + share.map((s, i) => x(i + 7) + " " + y(s)).join("L"), class: "run " + line.tone }));
-      share.forEach((s, i) => root.append(el("circle", { cx: x(i + 7), cy: y(s), r: 4, class: "point " + line.tone })));
-      root.append(el("text", { x: width - right + 12, y: y(share[10]) + 4 }, line.name));
+    [...chart.lines].reverse().forEach((line) => {
+      root.append(el("path", { d: "M" + line.shares.map((s, i) => x(i + 7) + " " + y(s)).join("L"), class: "run " + line.tone }));
+      line.shares.forEach((s, i) => root.append(el("circle", { cx: x(i + 7), cy: y(s), r: 4, class: "point " + line.tone })));
+      root.append(el("text", { x: width - right + 12, y: y(line.shares[sizes - 1]) + 4 }, line.name));
     });
     const guide = el("path", { d: "M0 0", class: "guide" });
     root.append(guide);
-    const note = document.getElementById("shares-note");
     const rest = note.textContent;
-    all.forEach((total, i) => {
+    for (let i = 0; i < sizes; i++) {
       const half = (x(8) - x(7)) / 2;
       const hit = el("rect", { x: x(i + 7) - half, y: top, width: 2 * half, height: height - top - bottom, class: "hit", tabindex: 0,
-        "aria-label": "n = " + (i + 7) + ": " + lines.map((l) => l.name + " " + (100 * l.counts[i] / total).toFixed(1) + "%").join(", ") });
+        "aria-label": "n = " + (i + 7) + ": " + chart.lines.map((l) => l.name + " " + (100 * l.shares[i]).toFixed(1) + "%").join(", ") });
       const enter = () => {
         guide.setAttribute("d", "M" + x(i + 7) + " " + top + "V" + (height - bottom));
         note.textContent = hit.getAttribute("aria-label");
@@ -194,6 +189,39 @@
       hit.addEventListener("pointerleave", leave);
       hit.addEventListener("blur", leave);
       root.append(hit);
+    }
+  }
+
+  /* Shares of solutions with a parent, and with a queen in a corner */
+  const shares = document.getElementById("shares");
+  if (shares) {
+    const all = [40, 92, 352, 724, 2680, 14200, 73712, 365596, 2279184, 14772512, 95815104];
+    const share = (counts) => counts.map((count, i) => count / all[i]);
+    drawShares(shares, document.getElementById("shares-note"), {
+      label: "Line chart. The share of solutions with a parent falls from 50 percent at n = 7 to 18 percent at n = 17.",
+      top: 0.6, step: 0.2, right: 140,
+      lines: [
+        { name: "Has a parent", tone: "s1",
+          shares: share([20, 24, 172, 360, 600, 3464, 19104, 83048, 457352, 2812820, 17328832]) },
+        { name: "Queen in a corner", tone: "s2",
+          shares: share([16, 16, 112, 256, 384, 2000, 11040, 47568, 278064, 1744912, 10919088]) },
+      ],
+    });
+  }
+
+  /* Shares of arrays within one move of a smaller solution */
+  const close = document.getElementById("close");
+  if (close) {
+    drawShares(close, document.getElementById("close-note"), {
+      label: "Line chart. At n = 14, 97 percent of solutions are within one move of a smaller solution, " +
+        "against 83 percent of arrays with one clash and 8 percent of random arrays.",
+      top: 1, step: 0.25, right: 140,
+      lines: [
+        { name: "Solutions", tone: "s1", shares: [1, 1, 1, 720 / 724, 2652 / 2680, 13982 / 14200, 72166 / 73712, 354504 / 365596] },
+        { name: "One clash", tone: "s2",
+          shares: [1, 1, 3312 / 3376, 14364 / 14404, 63608 / 67656, 307536 / 346088, 1666136 / 1910080, 9358644 / 11312468] },
+        { name: "Random arrays", tone: "s3", shares: [0.6396, 0.7850, 0.6508, 0.5711, 0.3158, 0.1941, 0.1328, 0.0821] },
+      ],
     });
   }
 
@@ -228,12 +256,15 @@
     });
   }
 
-  /* The family tree from n = 4 to n = 8 */
-  const tree = document.getElementById("tree");
-  if (tree) {
+  /**
+   * The family tree from n = 4 to n = 8. With moves, each orphan is also joined to one
+   * relative: a smaller solution one move away.
+   */
+  function drawTree(tree, moves) {
     const width = 900, left = 58, gap = 108, side = 52;
     const root = svg(tree, width, 5 * gap - 30,
-      "Family tree of the fundamental solutions from n = 4 to n = 8. The line from n = 4 ends at n = 7.");
+      "Family tree of the fundamental solutions from n = 4 to n = 8. " +
+      (moves ? "With one move allowed, every solution is joined to n = 4." : "The line from n = 4 ends at n = 7."));
     const links = el("g", {});
     root.append(links);
     let above = new Map();
@@ -246,7 +277,15 @@
           if (above.has(key)) parents.set(key, above.get(key));
         });
         const from = [...parents.values()];
-        return { board, from, traced: n === 4 || from.some((p) => p.traced),
+        const moved = moves && n > 4 && !from.length;
+        if (moved) {
+          const smaller = [...above.values()];
+          const close = Queens.relatives([board], smaller.map((node) => node.board))[0].map((index) => smaller[index]);
+          const next = close.reduce((a, b) => (b.joined < a.joined ? b : a));
+          next.joined++;
+          from.push(next);
+        }
+        return { board, from, moved, joined: 0, traced: n === 4 || from.some((p) => p.traced),
           order: from.length ? from.reduce((sum, p) => sum + p.x, 0) / from.length : 2000 };
       });
       nodes.sort((a, b) => a.order - b.order || Queens.symmetries(a.board).length - Queens.symmetries(b.board).length);
@@ -257,11 +296,12 @@
         const kind = node.traced ? "traced" : node.from.length ? "child" : "orphan";
         node.from.forEach((parent) => links.append(el("path", {
           d: "M" + parent.x + " " + (y - gap + side) + "C" + parent.x + " " + (y - 26) + " " + node.x + " " + (y - gap + side + 30) + " " + node.x + " " + y,
-          class: "link " + (parent.traced ? "traced" : "child"),
+          class: "link " + (parent.traced ? "traced" : "child") + (node.moved ? " moved" : ""),
         })));
         const group = el("g", { class: "node " + kind });
         group.append(el("title", {}, "[" + node.board.join(", ") + "] " +
-          { traced: "traced back to n = 4", child: "has a parent, but no line back to n = 4", orphan: "orphan" }[kind]));
+          { traced: "traced back to n = 4", child: "has a parent, but no line back to n = 4", orphan: "orphan" }[kind] +
+          (node.moved ? ", by one move" : "")));
         group.append(el("rect", { x: node.x - side / 2, y, width: side, height: side, rx: 4 }));
         const cell = (side - 8) / n;
         node.board.forEach((column, row) => group.append(el("circle", {
@@ -272,4 +312,6 @@
       above = new Map(nodes.map((node) => [node.board.join(), node]));
     }
   }
+  if (document.getElementById("tree")) drawTree(document.getElementById("tree"), false);
+  if (document.getElementById("moves-tree")) drawTree(document.getElementById("moves-tree"), true);
 })();
