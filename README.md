@@ -51,6 +51,17 @@ The `research` folder has the programs behind the paper:
 | `orphans.py` | Checks the proof that some solutions have no parent |
 | `queens.test.js` | Tests the code the site uses |
 
+## The LaTeX paper
+
+The `paper` folder has a LaTeX version of `docs/research.html` for submitting to a journal or arXiv. The two are kept by hand, so make any change in both. To build it:
+
+```
+cd paper
+latexmk -pdf paper.tex
+```
+
+`figures.tex` holds the drawing commands. `node paper/figures.js` rewrites the figures in `paper/generated` that are drawn from data.
+
 ## Running the Java version
 
 You need Java 21 or later and Maven.

@@ -1,0 +1,89 @@
+% Drawing commands for the figures. Colors match the web version of the paper.
+\definecolor{ink}{HTML}{17211D}
+\definecolor{soft}{HTML}{51605A}
+\definecolor{rule}{HTML}{D3DBD7}
+\definecolor{accent}{HTML}{1D6B52}
+\definecolor{light}{HTML}{E9EEE4}
+\definecolor{dark}{HTML}{86A68F}
+\definecolor{bad}{HTML}{B3261E}
+\definecolor{clash}{HTML}{E58B80}
+\definecolor{s1}{HTML}{257DE0}
+\definecolor{s2}{HTML}{F47230}
+\definecolor{s3}{HTML}{00B894}
+\definecolor{h0}{HTML}{0D4C39}
+\definecolor{h1}{HTML}{2C8064}
+\definecolor{h2}{HTML}{6BB295}
+\definecolor{h3}{HTML}{AED3C3}
+\definecolor{h4}{HTML}{DDE9E3}
+
+\tikzset{
+  tie/.style={draw=soft, dashed},
+  attack/.style={draw=bad, line width=1.2pt},
+  cell/.style={draw=soft, minimum size=6mm, inner sep=0pt, font=\small},
+  removed/.style={fill=ink, text=white},
+  lowered/.style={fill=dark},
+  clashing/.style={fill=clash},
+}
+
+% A queen centered on a point, in a square of side 1.
+\newcommand{\queen}[2]{%
+  \fill[ink, shift={(#1,#2)}, yscale=-1]
+    (-0.27,0.27) -- (-0.36,-0.17) -- (-0.17,0.05) -- (-0.13,-0.27) -- (0,0.02)
+    -- (0.13,-0.27) -- (0.17,0.05) -- (0.36,-0.17) -- (0.27,0.27) -- cycle;%
+  \foreach \u/\w in {-0.36/-0.2, -0.13/-0.3, 0.13/-0.3, 0.36/-0.2}
+    \fill[ink] ($(#1,#2)+(\u,-\w)$) circle[radius=0.045];}
+
+% \board[shaded squares as row/column]{n}{array}: rows run down, columns across, both from 0.
+\newcommand{\board}[3][]{%
+  \begin{tikzpicture}[x=5mm, y=5mm, baseline=(current bounding box.center)]
+    \pgfmathtruncatemacro{\last}{#2-1}
+    \foreach \r in {0,...,\last} \foreach \c in {0,...,\last} {
+      \pgfmathtruncatemacro{\odd}{mod(\r+\c,2)}
+      \ifnum\odd=1 \fill[dark] (\c,-\r) rectangle +(1,-1);
+      \else \fill[light] (\c,-\r) rectangle +(1,-1); \fi}
+    \foreach \r/\c in {#1} \fill[ink, opacity=0.25] (\c,-\r) rectangle +(1,-1);
+    \draw[soft] (0,0) rectangle (#2,-#2);
+    \foreach \c [count=\r from 0] in {#3} {\queen{\c+0.5}{-\r-0.5}}
+  \end{tikzpicture}}
+
+% A board whose top lines up with the boards beside it.
+\newcommand{\topboard}[3][]{\raisebox{\dimexpr\ht\strutbox-\height}{\board[#1]{#2}{#3}}}
+
+% \arrayrow[position/style, ...]{array}: each position above its value.
+\newcommand{\arrayrow}[2][]{%
+  \begin{tikzpicture}[x=6mm, y=6mm, baseline=(current bounding box.center)]
+    \foreach \v [count=\p from 0] in {#2} {
+      \node[font=\scriptsize, text=soft] at (\p,0.8) {\p};
+      \node[cell] at (\p,0) {\v};}
+    \foreach \p/\v/\kind in {#1} \node[cell, \kind] at (\p,0) {\v};
+  \end{tikzpicture}}
+
+% \squares{n}{lines between attacking queens}{queens}, squares written as row/column.
+\newcommand{\squares}[3]{%
+  \begin{tikzpicture}[x=6.5mm, y=6.5mm]
+    \draw[rule] (0,0) grid[step=1] (#1,-#1);
+    \foreach \a/\b/\c/\d in {#2} \draw[attack] (\b+0.5,-\a-0.5) -- (\d+0.5,-\c-0.5);
+    \foreach \r/\c in {#3} \fill[ink] (\c+0.5,-\r-0.5) circle[radius=1.7mm];
+  \end{tikzpicture}}
+
+% \pairfigure{position}{value}: Lemma 1 for the pair (1,1) and (3,4), with the removed entry as given.
+\newcommand{\pairfigure}[2]{%
+  \begin{tikzpicture}[x=5mm, y=5mm]
+    \fill[rule] (#1,0) rectangle +(1,-6);
+    \fill[rule] (0,-#2) rectangle +(6,-1);
+    \draw[soft!60, very thin] (0,0) grid[step=1] (6,-6);
+    \draw[tie] (1.5,-1.5) -- (3.5,-4.5);
+    \fill[ink] (1.5,-1.5) circle[radius=1.5mm] (3.5,-4.5) circle[radius=1.5mm];
+    \draw[attack] (#1+0.25,-#2-0.25) -- +(0.5,-0.5) (#1+0.25,-#2-0.75) -- +(0.5,0.5);
+  \end{tikzpicture}}
+
+\pgfplotsset{
+  shares/.style={
+    width=0.78\linewidth, height=6.2cm, scale only axis=false,
+    axis lines=left, axis line style={soft, -}, tick style={soft},
+    ymajorgrids, grid style={rule}, xlabel={Board size $n$}, ymin=0,
+    yticklabel={\pgfmathprintnumber{\tick}\%}, clip=false,
+    every axis plot/.append style={line width=1.1pt, mark size=2pt},
+    every node near coord/.append style={font=\small},
+  },
+}
