@@ -379,6 +379,41 @@ Both lines from $n = 4$ end at $n = 7$. Nothing at $n = 8$ descends from them. T
 
 Other lines do continue. From $n = 8$ to 12 the longest chain grows by one generation at each size, so the longest lineages at $n = 12$ begin with an orphan at $n = 7$. Whether some lineage goes on forever is open here.
 
+\subsection*{Skipping a size}
+
+What if a step spans two sizes, so that even boards link only to even boards and odd only to odd? Here a link joins a solution of size $n$ to a solution of size $n - 2$ that is left by removing two queens. The board after the first removal need not be a solution, so this asks less than two parents in a row.
+
+\begin{figure}[p]
+  \centering
+  \textbf{Even sizes}, from $n = 4$ to 10\par\smallskip
+  \input{generated/even-tree}\par\bigskip
+  \textbf{Odd sizes}, from $n = 5$ to 11\par\smallskip
+  \input{generated/odd-tree}
+  \caption{Every fundamental solution, joined to the solutions two sizes smaller that it contains. Heavy green marks can be traced back to the top row. Dashed outlines have no link to a smaller solution, and for the largest size they are listed below the tree. Thin solid outlines have a link but no line to the top. The solutions for $n = 11$ are drawn as small squares.}
+  \label{fig:skipping}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering\small\makegapedcells
+  \caption{Fundamental solutions linked in steps of two sizes. Even sizes are traced to $n = 4$ and odd sizes to $n = 5$.}
+  \label{tab:skipping}
+  \begin{tabular}{rrrr}
+    \toprule
+    $n$ & \makecell[r]{Fundamental\\solutions} & \makecell[r]{Linked to\\$n - 2$} & \makecell[r]{Traced to the\\first size} \\
+    \midrule
+    6 & 1 & 1 (100\%) & 1 (100\%) \\
+    7 & 6 & 6 (100\%) & 6 (100\%) \\
+    8 & 12 & 8 (67\%) & 8 (67\%) \\
+    9 & 46 & 39 (85\%) & 39 (85\%) \\
+    10 & 92 & 50 (54\%) & 40 (43\%) \\
+    11 & 341 & 168 (49\%) & 141 (41\%) \\
+    12 & 1,787 & 421 (24\%) & 244 (14\%) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The line from $n = 4$, which ends at $n = 7$ through parents, now reaches $n = 12$, and the line from $n = 5$ reaches $n = 11$. These are the largest sizes we checked. The lines still miss solutions from $n = 8$ on, and at $n = 12$ they hold 14\% of them. The counts don't show that either line goes on forever. We have not yet searched earlier work for links of this kind.
+
 \section{Relatives: ancestry with mutations}
 \label{sec:relatives}
 
@@ -621,7 +656,7 @@ We searched the literature for Lemma~\ref{lem:removal}, Theorem~\ref{thm:orphans
 \begin{enumerate}
   \item Does every $n \ge 7$ have an orphan? Theorem~\ref{thm:orphans} covers one third of all sizes, and the counts cover $n$ up to 17.
   \item Is Conjecture~\ref{conj:share} true, and what is the constant?
-  \item Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next?
+  \item Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next? Does either line in Figure~\ref{fig:skipping}, which skips a size at each step, go on forever?
   \item Does every solution have a relative within two moves? If not, does any fixed number of moves suffice for every $n$?
   \item Do half-turn solutions of odd size have parents more often than those of even size for every $n \ge 15$?
   \item How many damaged boards must an ancestral search keep to be complete?
@@ -629,7 +664,7 @@ We searched the literature for Lemma~\ref{lem:removal}, Theorem~\ref{thm:orphans
 
 \section*{Data and code}
 
-The programs are in the \href{https://github.com/wraith2010/queens/tree/master/research}{research folder}: \code{parents.cpp} for Section~\ref{sec:counts}, \code{corners.cpp} for Figure~\ref{fig:heat}, \code{lineages.py} for Section~\ref{sec:lineages}, \code{relatives.cpp} for Section~\ref{sec:relatives}, \code{center.cpp} for Section~\ref{sec:parity} and \code{orphans.py} for Theorem~\ref{thm:orphans}. The parent counts were also checked against separate Java and JavaScript programs for smaller $n$, and the one-move and center queen counts against JavaScript up to $n = 11$. The numbers of half-turn solutions agree with a published table \cite{oeis-half-turn}. You can \href{https://queens.1031f.com/}{remove queens yourself} on the project's website, \url{https://queens.1031f.com/}.
+The programs are in the \href{https://github.com/wraith2010/queens/tree/master/research}{research folder}: \code{parents.cpp} for Section~\ref{sec:counts}, \code{corners.cpp} for Figure~\ref{fig:heat}, \code{lineages.py} and \code{two\_sizes.py} for Section~\ref{sec:lineages}, \code{relatives.cpp} for Section~\ref{sec:relatives}, \code{center.cpp} for Section~\ref{sec:parity} and \code{orphans.py} for Theorem~\ref{thm:orphans}. The parent counts were also checked against separate Java and JavaScript programs for smaller $n$, and the one-move and center queen counts against JavaScript up to $n = 11$. The numbers of half-turn solutions agree with a published table \cite{oeis-half-turn}. You can \href{https://queens.1031f.com/}{remove queens yourself} on the project's website, \url{https://queens.1031f.com/}.
 
 \section*{Use of AI}
 
