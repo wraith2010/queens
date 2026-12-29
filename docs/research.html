@@ -38,7 +38,8 @@
   <li>a condition on the array for when a queen can be removed to leave a solution (Section 3);</li>
   <li>an explicit solution with no parent, for infinitely many board sizes (Section 4);</li>
   <li>exact counts of solutions with a parent up to <var>n</var>&nbsp;=&nbsp;17, and of their lineages up to <var>n</var>&nbsp;=&nbsp;12 (Sections 5 and 6);</li>
-  <li>a measurement of how close solutions are to smaller ones when queens may also move, as in comparing DNA (Section 7).</li>
+  <li>a measurement of how close solutions are to smaller ones when queens may also move, as in comparing DNA (Section 7);</li>
+  <li>a comparison of even and odd boards, and of what a queen on the center square does to parents (Section 8).</li>
 </ul>
 
 <h2>2. A board is an array</h2>
@@ -233,37 +234,102 @@
   <li><strong>One move does not stay enough.</strong> The share within one move falls slowly from <var>n</var>&nbsp;=&nbsp;10 on, to 92.5% at <var>n</var>&nbsp;=&nbsp;16. We don&rsquo;t know whether two moves are always enough.</li>
 </ul>
 
-<h2>8. What a complete method needs</h2>
+<h2>8. Even and odd boards</h2>
+<p>An odd board has a middle row and a middle column, and they meet in a center square. An even board has none of these. This gives odd boards a different kind of symmetry, and it is natural to ask whether that changes which solutions have parents.</p>
+<p>Over all solutions, it doesn&rsquo;t show. In Section 5 the value of <var>n</var><var>p</var><sub><var>n</var></sub> varies from size to size, but not in step with even and odd, and from <var>n</var>&nbsp;=&nbsp;14 on it is nearly constant. The difference appears only in particular kinds of solution.</p>
+<div class="claim">
+<p><strong>Proposition 6.</strong> Let <var>n</var>&nbsp;&gt;&nbsp;1.</p>
+<ul>
+  <li>If <var>n</var> is odd, a solution with a queen on the center square has no queen in a corner.</li>
+  <li>If <var>n</var> is odd, a solution that a half turn leaves unchanged has a queen on the center square.</li>
+  <li>For any <var>n</var>, a solution that a half turn leaves unchanged has no queen in a corner.</li>
+</ul>
+</div>
+<p><em>Proof.</em> The center square lies on both long diagonals, and every corner lies on one of them. That gives the first part. A half turn takes the value <var>v</var> at position <var>i</var> to the value <var>n</var>&nbsp;&minus;&nbsp;1&nbsp;&minus;&nbsp;<var>v</var> at position <var>n</var>&nbsp;&minus;&nbsp;1&nbsp;&minus;&nbsp;<var>i</var>. If <var>n</var>&nbsp;=&nbsp;2<var>m</var>&nbsp;+&nbsp;1, the middle position <var>m</var> goes to itself, so its value satisfies <var>v</var>&nbsp;=&nbsp;2<var>m</var>&nbsp;&minus;&nbsp;<var>v</var> and is <var>m</var>. That gives the second part. A half turn takes a corner to the opposite corner, on the same long diagonal, so a corner queen would share that diagonal with her own image. &#8718;</p>
+<p>The second part is not new. Chatham and others [22] credit it to Kraitchik.</p>
+<figure>
+  <div class="row">
+    <div><div data-board="1,4,6,3,0,2,5" data-diagonals></div><p class="under"><strong>Odd.</strong> The center queen holds both long diagonals, so all four corners are ruled out.</p></div>
+    <div><div data-board="1,5,0,6,3,7,2,4" data-diagonals></div><p class="under"><strong>Even.</strong> No square is on both long diagonals. A queen on a middle square rules out only two corners.</p></div>
+  </div>
+  <figcaption><strong>Figure 12.</strong> A queen in the middle of an odd board and of an even board. The left solution also looks the same after a half turn.</figcaption>
+</figure>
+
+<h3>The center queen works against parents</h3>
+<p>By Corollary 2 a corner queen guarantees a parent, and a center queen forbids corner queens. So solutions with a center queen should have parents less often, and from <var>n</var>&nbsp;=&nbsp;9 on they do.</p>
+<div class="scroll"><table>
+<caption>Odd sizes: share of solutions with a parent, by what stands on the center square and in the corners. All solutions are counted.</caption>
+<thead><tr><th><var>n</var></th><th>Solutions</th><th>With a center queen</th><th>Share with a parent: center queen</th><th>No center queen</th><th>No corner queen</th></tr></thead>
+<tbody>
+<tr><td>7</td><td>40</td><td>8</td><td>50.0%</td><td>50.0%</td><td>16.7%</td></tr>
+<tr><td>9</td><td>352</td><td>40</td><td>10.0%</td><td>53.8%</td><td>25.0%</td></tr>
+<tr><td>11</td><td>2,680</td><td>216</td><td>7.4%</td><td>23.7%</td><td>9.4%</td></tr>
+<tr><td>13</td><td>73,712</td><td>4,456</td><td>16.0%</td><td>26.6%</td><td>12.9%</td></tr>
+<tr><td>15</td><td>2,279,184</td><td>110,176</td><td>9.1%</td><td>20.6%</td><td>9.0%</td></tr>
+<tr><td>17</td><td>95,815,104</td><td>4,067,152</td><td>7.8%</td><td>18.5%</td><td>7.6%</td></tr>
+</tbody>
+</table></div>
+<p>The last column shows why. Solutions with no corner queen, whatever stands in the center, have a parent about as rarely as those with a center queen once <var>n</var> reaches 15. The center queen seems to matter because of the corners she rules out, and we see no further effect on large boards. She is also uncommon: 4.2% of solutions have her at <var>n</var>&nbsp;=&nbsp;17. That is why the totals in Section 5 hardly move.</p>
+
+<h3>Half-turn solutions divide by even and odd</h3>
+<p>Solutions unchanged by a half turn have no corner queens, so any parent must come from some other removal. On odd boards there is one more candidate, the center queen herself.</p>
+<figure>
+  <div class="wide"><div id="half-turn"></div></div>
+  <figcaption><strong>Figure 13.</strong> Share of half-turn solutions that have a parent. <span id="half-turn-note" aria-live="polite">Point at a board size to read its value.</span></figcaption>
+</figure>
+<div class="scroll"><table>
+<caption>Solutions unchanged by a half turn</caption>
+<thead><tr><th><var>n</var></th><th>Half-turn solutions</th><th>With a parent</th><th>Share</th></tr></thead>
+<tbody>
+<tr><td>14</td><td>420</td><td>32</td><td>7.6%</td></tr>
+<tr><td>15</td><td>1,240</td><td>176</td><td>14.2%</td></tr>
+<tr><td>16</td><td>3,000</td><td>108</td><td>3.6%</td></tr>
+<tr><td>17</td><td>8,152</td><td>864</td><td>10.6%</td></tr>
+<tr><td>18</td><td>18,104</td><td>576</td><td>3.2%</td></tr>
+<tr><td>19</td><td>44,184</td><td>3,512</td><td>7.9%</td></tr>
+<tr><td>20</td><td>144,620</td><td>3,772</td><td>2.6%</td></tr>
+<tr><td>21</td><td>375,664</td><td>24,028</td><td>6.4%</td></tr>
+<tr><td>22</td><td>1,250,692</td><td>22,680</td><td>1.8%</td></tr>
+<tr><td>23</td><td>3,581,240</td><td>178,372</td><td>5.0%</td></tr>
+<tr><td>24</td><td>11,675,080</td><td>179,260</td><td>1.5%</td></tr>
+<tr><td>25</td><td>34,132,592</td><td>1,324,136</td><td>3.9%</td></tr>
+</tbody>
+</table></div>
+<p>From <var>n</var>&nbsp;=&nbsp;15 to 25, every odd size has a higher share than the even sizes next to it. The extra parents come from the center queen. Leave her in place and count only the other removals, and the odd sizes sit close to the even ones: 3.2% at <var>n</var>&nbsp;=&nbsp;19, against 3.2% at 18 and 2.6% at 20. Below <var>n</var>&nbsp;=&nbsp;14 there are at most 136 such solutions of any size, and no clear pattern.</p>
+<p>So the center queen has two opposite effects. Over all solutions she goes with fewer parents, because she keeps queens out of the corners. Among half-turn solutions, where the corners are empty anyway, she adds parents. These solutions are rare, about 1 in 12,000 at <var>n</var>&nbsp;=&nbsp;17, so this effect doesn&rsquo;t show in the totals either. We have no proof that either pattern continues.</p>
+
+<h2>9. What a complete method needs</h2>
 <p>The trouble is the demand that every ancestor be a solution. By Lemma 1, removing any entry from an orphan leaves an array with a clash, which adding the entry back repairs by moving two positions or two values one step further apart. A complete ancestral search must keep such damaged arrays as well, or repair them as in Section 7. The more it keeps, the closer it comes to searching everything.</p>
 <p>Backtracking resolves this another way, and the array shows how. Its ancestors are <em>prefixes</em>: the first <var>k</var> entries of the full array, with their values left as they are. Dropping the last entry closes no gap and lowers no value, so no pair moves and no clash can appear. Every solution then has a complete line of ancestors, and nothing is missed. What fails is not the idea of ancestry but the choice of smaller solutions as the ancestors.</p>
 <figure>
   <p style="font:1rem var(--ui);margin:0 0 .35rem">Prefixes of a solution: values stay put</p>
   <div data-array="1,4,6,3"></div><br><div data-array="1,4,6,3,0"></div><br><div data-array="1,4,6,3,0,2"></div><br><div data-array="1,4,6,3,0,2,5"></div>
-  <figcaption><strong>Figure 12.</strong> The last steps of backtracking to the solution in Figure 1. Compare Figure 3, where the values shift.</figcaption>
+  <figcaption><strong>Figure 14.</strong> The last steps of backtracking to the solution in Figure 1. Compare Figure 3, where the values shift.</figcaption>
 </figure>
 
-<h2>9. Related work</h2>
+<h2>10. Related work</h2>
 <p>The closest work we know of is Engelhardt&rsquo;s. His &ldquo;evolution trees&rdquo; [4], also the subject of a 2010 magazine article [3], relate solutions through group actions such as shifts, reflections and dilations, which he had earlier used to speed up exhaustive search [6]. The same web page makes two brief remarks that bear directly on this paper. Removing a corner queen gives a solution of size <var>n</var>&nbsp;&minus;&nbsp;1, which is our Corollary 2. And some pairs of solutions differ in the places of only a few queens, which he calls a mutation, in the language of biology. So the comparison with biology in Section 7 is not new. We found no counts or distances there. We have read the web page but not the magazine article.</p>
-<p>The question itself is older still. Sprague [19] rejected a claim that all solutions for one board can be derived from those for the next smaller one, and wrote that no such method was known. He counted 48 solutions with a queen in a corner for <var>n</var>&nbsp;=&nbsp;11, as we do in Section 5. More recently, Zine El Abidine [20] builds solutions from those of smaller boards by adding a row and a column. The author reports that the full solutions of the two sizes below are not enough, and that smaller sets of queens must be kept as well, which agrees with Section 8.</p>
+<p>The question itself is older still. Sprague [19] rejected a claim that all solutions for one board can be derived from those for the next smaller one, and wrote that no such method was known. He counted 48 solutions with a queen in a corner for <var>n</var>&nbsp;=&nbsp;11, as we do in Section 5. More recently, Zine El Abidine [20] builds solutions from those of smaller boards by adding a row and a column. The author reports that the full solutions of the two sizes below are not enough, and that smaller sets of queens must be kept as well, which agrees with Section 9.</p>
 <p>Local search also repairs boards by moving a few queens, but it starts from a board with clashes and keeps the size fixed. Masehian and others [21] study the landscape such a search moves through. We have read only the abstract of that paper.</p>
 <p>Rivin and Zabih [10] count solutions by dynamic programming over sets of occupied lines, which also reuses smaller subproblems, though not smaller solutions. Gent, Jefferson and Nightingale [5] show that completing a partly filled board is NP-complete. Their problem fixes the board size, while ours changes it. Simkin [11] gives the asymptotic number of solutions, and Bowtell and Keevash [2] treat the toroidal case, whose linear solutions are the source of Theorem 3.</p>
 <p>In the language of permutation patterns, removing an entry and lowering the larger values is <em>deletion</em> followed by <em>standardization</em>, and a parent is a solution contained in another as a pattern one entry shorter. Bevan [14] gives the basic definitions. Bagno, Eisenberg, Reches and Sigron [13] study the same question for kings in place of queens, where neighboring entries may not hold neighboring values. They call a shorter king permutation obtained by one deletion a <em>prince</em>. They show that kings without princes exist only when <var>n</var> is a multiple of 4, and they count them. For queens the picture is very different: orphans occur at every size from 7 to 17 and soon outnumber the rest.</p>
-<p>We searched the literature for Lemma 1, Theorem 3, the counts of solutions with a parent in Section 5 and the measurements in Section 7, and did not find them. That search was limited to what is available online. We could not read Glaisher&rsquo;s 1874 paper, Engelhardt&rsquo;s article [3] or the full survey by Bell and Stevens [1], so earlier work may exist. The arguments are elementary, and we make no stronger claim of priority.</p>
+<p>We searched the literature for Lemma 1, Theorem 3, the counts of solutions with a parent in Section 5 and the measurements in Sections 7 and 8, and did not find them. That search was limited to what is available online. We could not read Glaisher&rsquo;s 1874 paper, Engelhardt&rsquo;s article [3] or the full survey by Bell and Stevens [1], so earlier work may exist. The arguments are elementary, and we make no stronger claim of priority.</p>
 
-<h2>10. Open questions</h2>
+<h2>11. Open questions</h2>
 <ol>
   <li>Does every <var>n</var>&nbsp;&ge;&nbsp;7 have an orphan? Theorem 3 covers one third of all sizes, and the counts cover <var>n</var> up to 17.</li>
   <li>Is Conjecture 5 true, and what is the constant?</li>
   <li>Is there an infinite lineage: a sequence of solutions, one for each size from some point on, each the parent of the next?</li>
   <li>Does every solution have a relative within two moves? If not, does any fixed number of moves suffice for every <var>n</var>?</li>
+  <li>Do half-turn solutions of odd size have parents more often than those of even size for every <var>n</var>&nbsp;&ge;&nbsp;15?</li>
   <li>How many damaged boards must an ancestral search keep to be complete?</li>
 </ol>
 
 <h2>Data and code</h2>
-<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 7, <code>lineages.py</code> for Section 6, <code>relatives.cpp</code> for Section 7 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>, and the one-move counts against JavaScript up to <var>n</var>&nbsp;=&nbsp;11. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
+<p>The programs are in the <a href="https://github.com/wraith2010/queens/tree/master/research">research folder</a>: <code>parents.cpp</code> for Section 5, <code>corners.cpp</code> for Figure 7, <code>lineages.py</code> for Section 6, <code>relatives.cpp</code> for Section 7, <code>center.cpp</code> for Section 8 and <code>orphans.py</code> for Theorem 3. The parent counts were also checked against separate Java and JavaScript programs for smaller <var>n</var>, and the one-move and center queen counts against JavaScript up to <var>n</var>&nbsp;=&nbsp;11. The numbers of half-turn solutions agree with a published table [23]. You can <a href="index.html">remove queens yourself</a> on the first page.</p>
 
 <h2>Use of AI</h2>
-<p>The ancestral approach, the use of arrays to compare boards of different sizes, the idea of comparing them as DNA is compared, and the original Java programs are the author&rsquo;s. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 3 and 4, drew the figures, searched the literature and drafted this text.</p>
+<p>The ancestral approach, the use of arrays to compare boards of different sizes, the idea of comparing them as DNA is compared, the question of even and odd boards, and the original Java programs are the author&rsquo;s. Claude, an AI model made by Anthropic, wrote the later programs, proposed the statements and proofs in Sections 3, 4 and 8, drew the figures, searched the literature and drafted this text.</p>
 
 <h2>References</h2>
 <ol class="references">
@@ -288,6 +354,8 @@
   <li>T. B. Sprague, On the eight queens problem, <cite>Proceedings of the Edinburgh Mathematical Society</cite> 17 (1898&ndash;99), 43&ndash;68. <a href="https://doi.org/10.1017/S0013091500029096">doi:10.1017/S0013091500029096</a></li>
   <li>B. Zine El Abidine, An incremental approach to the <var>n</var>-queen problem with polynomial time, <cite>Journal of King Saud University &ndash; Computer and Information Sciences</cite> 35 (2023), no. 3, 1&ndash;7. <a href="https://doi.org/10.1016/j.jksuci.2023.02.002">doi:10.1016/j.jksuci.2023.02.002</a></li>
   <li>E. Masehian, H. Akbaripour and N. Mohabbati-Kalejahi, Landscape analysis and efficient metaheuristics for solving the <var>n</var>-queens problem, <cite>Computational Optimization and Applications</cite> 56 (2013), 735&ndash;764. <a href="https://doi.org/10.1007/s10589-013-9578-z">doi:10.1007/s10589-013-9578-z</a></li>
+  <li>R. D. Chatham, M. Doyle, R. J. Jeffers, W. A. Kosters, R. D. Skaggs and J. Ward, Centrosymmetric solutions to chessboard separation problems, <a href="http://www.npluskqueens.info/uploads/2/1/3/5/21355572/centrosymm2.pdf">manuscript</a>.</li>
+  <li>OEIS Foundation, Sequence A032522, <a href="https://oeis.org/A032522">oeis.org/A032522</a>.</li>
 </ol>
 </article>
 

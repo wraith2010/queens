@@ -45,12 +45,19 @@
   };
   const count = (number, word) => number + " " + word + (number === 1 ? "" : "s");
 
+  const middleColumn = (last, column) => column === Math.floor(last / 2) || column === Math.ceil(last / 2);
+
   /* Boards written in the page as data-board="1,3,0,2" */
   document.querySelectorAll("[data-board]").forEach((element) => {
     const board = element.dataset.board.split(",").map(Number);
     const parents = "parents" in element.dataset ? Queens.parentRows(board) : [];
     const clashes = Queens.conflicts(board);
+    // data-diagonals shades each long diagonal that has a queen on a middle square
+    const last = board.length - 1;
+    const middle = [Math.floor(last / 2), Math.ceil(last / 2)].filter((r) => middleColumn(last, board[r]));
+    const shaded = "diagonals" in element.dataset ? middle : [];
     draw(element, board, {
+      line: (r, c) => shaded.some((m) => (m === board[m] && r === c) || (m + board[m] === last && r + c === last)),
       parent: (r, c) => board[r] === c && parents.includes(r),
       clash: (r, c) => board[r] === c && inPairs(clashes, r),
     });
